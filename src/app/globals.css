@@ -168,7 +168,7 @@ a {
   cursor: pointer;
 }
 
-.chip input,
+.chip input[type="date"],
 .chip-date {
   position: absolute;
   inset: 0;
@@ -180,10 +180,14 @@ a {
 }
 
 .chip-edit {
+  position: static;
+  opacity: 1;
   border: 0;
   outline: none;
   background: transparent;
-  width: 120px;
+  min-width: 110px;
+  width: 110px;
+  color: var(--fg);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
