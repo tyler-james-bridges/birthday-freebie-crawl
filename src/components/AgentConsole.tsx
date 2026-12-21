@@ -75,7 +75,7 @@ export function AgentConsole({
     {
       id: "ics",
       label: "GET /api/ics",
-      description: "30-day signup reminder calendar file.",
+      description: "Calendar reminder at least 30 days before your birthday.",
       curl: `curl -sS "${icsUrl}"`,
     },
     {

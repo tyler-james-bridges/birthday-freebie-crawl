@@ -9,7 +9,7 @@ Phone-first field guide for verified birthday freebies. Defaults to Gilbert, AZ.
 - Shows eligible signups and separate welcome offers in **Join**. Confirm any reward in the brand’s app or at the store.
 - Shows rule summaries, signup cutoffs, claim windows, and source URLs.
 - Checks any local spot URL through Firecrawl `/scrape` JSON extraction (`POST /api/verify`).
-- Prints a haul receipt PNG, a Google Maps multi-stop route, and a 30-day `.ics` reminder.
+- Prints a haul receipt PNG, a Google Maps multi-stop route, and an `.ics` reminder at least 30 days in advance.
 - Serves `/SKILL.md`, `/llms.txt`, and `/api/crawl` for agents.
 - Human mode is the readable crawl planner. Agent mode is a live handoff console with a copyable prompt, crawl JSON, and curl snippets.
 
