@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Birthday Freebie Crawl. 18 verified freebies, zero BS";
+export const alt = "Birthday Freebie Crawl. 18 birthday offers checked. 3 aren't free.";
 export const size = {
   width: 1200,
   height: 630,
@@ -75,7 +75,7 @@ export default async function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            18 verified freebies · Zero BS
+            {"18 birthday offers checked. 3 aren't free."}
           </div>
           <div
             style={{
