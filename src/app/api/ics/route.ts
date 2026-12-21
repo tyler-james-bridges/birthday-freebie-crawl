@@ -1,3 +1,4 @@
+import { memberIdsFromQuery } from "@/lib/memberships";
 import { DEFAULT_CITY, resolveBirthdayQuery } from "@/lib/birthday";
 import { normalizeCity } from "@/lib/city";
 import { buildBirthdayIcs } from "@/lib/ics";
@@ -12,6 +13,7 @@ export async function GET(request: Request): Promise<Response> {
   const city = normalizeCity(url.searchParams.get("city") || DEFAULT_CITY) || DEFAULT_CITY;
   const ics = buildBirthdayIcs({
     birthday: resolved.birthday,
+    memberIds: memberIdsFromQuery(url.searchParams),
     city,
     brands: REGISTRY,
     uidHost: new URL(request.url).host,

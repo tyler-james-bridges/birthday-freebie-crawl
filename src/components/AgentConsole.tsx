@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { displayStamp, stampTone } from "@/lib/labels";
 import type { LiveVerifyResult } from "@/lib/types";
 
@@ -15,7 +15,10 @@ export function AgentConsole({
   origin,
   birthdayParam,
   city,
-  checkedIds,
+  agentPrompt,
+  crawlPath,
+  receiptPath,
+  icsUrl,
   verifyUrl,
   verifyBusy,
   verifyError,
@@ -26,7 +29,10 @@ export function AgentConsole({
   origin: string;
   birthdayParam: string;
   city: string;
-  checkedIds: string[];
+  agentPrompt: string;
+  crawlPath: string;
+  receiptPath: string;
+  icsUrl: string;
   verifyUrl: string;
   verifyBusy: boolean;
   verifyError: string | null;
@@ -35,23 +41,6 @@ export function AgentConsole({
   onRunVerify: () => void;
 }) {
   const liveOrigin = origin || "https://<origin>";
-  const crawlPath = `/api/crawl?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(city)}`;
-  const receiptStops = checkedIds.join(",");
-  const receiptPath = `/api/receipt?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(city)}${
-    receiptStops ? `&stops=${encodeURIComponent(receiptStops)}` : ""
-  }`;
-  const icsPath = `/api/ics?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(city)}`;
-
-  const agentPrompt = useMemo(() => {
-    const lines = [
-      `Read ${liveOrigin}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${city}.`,
-    ];
-    if (checkedIds.length > 0) {
-      lines.push(`Checked stops: ${checkedIds.join(", ")}.`);
-    }
-    return lines.join("\n");
-  }, [liveOrigin, birthdayParam, city, checkedIds]);
-
   const endpoints: EndpointRef[] = [
     {
       id: "health",
@@ -86,8 +75,8 @@ export function AgentConsole({
     {
       id: "ics",
       label: "GET /api/ics",
-      description: "30-day signup reminder calendar file.",
-      curl: `curl -sS "${liveOrigin}${icsPath}"`,
+      description: "Calendar reminder at least 30 days before your birthday.",
+      curl: `curl -sS "${icsUrl}"`,
     },
     {
       id: "receipt",
@@ -151,7 +140,7 @@ export function AgentConsole({
       <section className="agent-card">
         <h2>Hand this to Grok Bot, Claude, or Cursor</h2>
         <p className="agent-help">
-          One prompt, already filled with this origin, birthday, city, and any checked stops.
+          The prompt includes your birthday, city, selected memberships and checked stops.
         </p>
         <pre className="code-dark">{agentPrompt}</pre>
         <div className="copy-row">
@@ -168,7 +157,7 @@ export function AgentConsole({
       <section className="agent-card">
         <h2>Live /api/crawl JSON</h2>
         <p className="agent-help">
-          Structured plan for {birthdayParam} in {city}. Agents can quote this verbatim.
+          Structured plan for {birthdayParam} in {city}. Confirm the reward in your account before going.
         </p>
         {crawlError ? <p className="note">{crawlError}</p> : <pre className="code-dark">{crawlJson}</pre>}
         <div className="copy-row">

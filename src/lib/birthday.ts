@@ -84,6 +84,10 @@ export function getZonedYmd(date: Date, timeZone: string = DEFAULT_TIMEZONE): Ym
   };
 }
 
+export function currentDay(): string {
+  return ymdToIso(getZonedYmd(new Date()));
+}
+
 export function compareYmd(a: Ymd, b: Ymd): number {
   if (a.year !== b.year) return a.year - b.year;
   if (a.month !== b.month) return a.month - b.month;

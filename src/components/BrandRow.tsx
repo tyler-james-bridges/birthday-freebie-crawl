@@ -11,12 +11,14 @@ export function BrandRow({
   checked,
   expanded,
   onToggleCheck,
+  onToggleMembership,
   onToggleExpand,
 }: {
   brand: ClassifiedBrand;
   checked: boolean;
   expanded: boolean;
   onToggleCheck: () => void;
+  onToggleMembership: () => void;
   onToggleExpand: () => void;
 }) {
   const tone = stampTone(brand.stamp);
@@ -35,19 +37,7 @@ export function BrandRow({
 
   return (
     <div className="row">
-      <div
-        className="row-main"
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-        onClick={onToggleExpand}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onToggleExpand();
-          }
-        }}
-      >
+      <div className="row-heading">
         {selectable ? (
           <button
             type="button"
@@ -55,10 +45,7 @@ export function BrandRow({
             role="checkbox"
             aria-checked={checked}
             aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggleCheck();
-            }}
+            onClick={onToggleCheck}
           >
             <span className="check-face">
               {checked ? (
@@ -78,28 +65,50 @@ export function BrandRow({
         ) : (
           <span className={`dot${brand.bucket === "notActuallyFree" ? " bad" : ""}`} aria-hidden="true" />
         )}
-        <div className="row-copy">
-          <div className={`brand${selectable ? "" : " muted"}`}>{brand.name}</div>
-          <div className="offer">{brand.offer}</div>
-          <div className="meta">{localityLine(brand.locality, brand.local)}</div>
-        </div>
-        <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
-        <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">
-          ›
-        </span>
+        <button
+          id={`offer-${brand.id}`}
+          className="row-main"
+          type="button"
+          aria-expanded={expanded}
+          onClick={onToggleExpand}
+        >
+          <span className="brand">{brand.name}</span>
+          <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
+          <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">›</span>
+          <span className="offer">{brand.offer}</span>
+          <span className="guidance">{brand.guidance}</span>
+          {!brand.isMember && brand.welcomeOffer ? (
+            <span className="guidance"><strong>Welcome offer</strong> · {brand.welcomeOffer}</span>
+          ) : null}
+          {brand.local ? <span className="meta">{localityLine(brand.locality, brand.local)}</span> : null}
+        </button>
       </div>
+      {brand.signupUrl && !brand.isMember && (brand.bucket === "join" || brand.welcomeOffer || expanded) ? (
+        <a className="signup-link" href={brand.signupUrl} target="_blank" rel="noreferrer">
+          Join {brand.name} <span aria-hidden="true">↗</span>
+        </a>
+      ) : null}
       {expanded ? (
         <div className="expand">
-          <p className="quote">&ldquo;{brand.quote}&rdquo;</p>
+          {brand.bucket !== "walkIn" ? (
+            <button type="button" className="membership-toggle" onClick={onToggleMembership}>
+              {brand.isMember ? "Remove membership" : "I’m a member"}
+            </button>
+          ) : null}
+          <p className="quote">{brand.quote}</p>
           <p>Signup: {brand.signupCutoffLabel}</p>
+          <p>Redeem: {brand.claimWindow}</p>
           <p>
             {brand.sourceType === "official" ? "Official" : "Tracker"} ·{" "}
             <span className="mono">{formatVerifiedStamp(brand.verifiedAt)}</span>
           </p>
           <p>
             <a className="source-url" href={brand.sourceUrl} target="_blank" rel="noreferrer">
-              {brand.sourceUrl}
+              {brand.sourceType === "official" ? "Official offer" : "Offer source"}
             </a>
+            {brand.ruleUrl && brand.ruleUrl !== brand.sourceUrl ? (
+              <a className="source-url" href={brand.ruleUrl} target="_blank" rel="noreferrer">Reward terms</a>
+            ) : null}
           </p>
           <button
             ref={verifyButton}

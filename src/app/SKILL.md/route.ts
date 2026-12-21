@@ -1,11 +1,11 @@
 const SKILL = `---
 name: birthday-freebie-crawl
-description: Plan a verified birthday freebie crawl from Birthday Freebie Crawl. Use when the user wants birthday freebies, a crawl route, not-actually-free detection, or a 30-day signup reminder.
+description: Plan a verified birthday freebie crawl from Birthday Freebie Crawl. Use when the user wants birthday freebies, a crawl route, not-actually-free detection, or an advance signup reminder.
 ---
 
 # Birthday Freebie Crawl
 
-Use this skill to plan a birthday freebie crawl from live, sourced rules. Do not invent dollar amounts, quotes, or URLs.
+Use this skill to plan a birthday freebie crawl from the dated registry. Do not invent dollar amounts, quotes, or URLs.
 
 ## When to use
 
@@ -34,27 +34,32 @@ Example:
 GET /api/crawl?birthday=12-21&city=Gilbert%2C%20AZ
 \`\`\`
 
-The JSON includes:
+If the user has named their memberships, append \`&members=starbucks,dutch-bros\` with their actual program IDs to the crawl and calendar calls. On the receipt, include only memberships for the selected stops. Do not infer membership from the date or schedule a stop until the user confirms the reward.
+
+The crawl response has these fields.
 
 - \`daysUntilBirthday\` and \`countdown\` (\`TODAY\`, \`TOMORROW (1 DAY)\`, or \`IN N DAYS\`)
 - \`walkIn\`: claimable on the birthday with ID and no advance signup
-- \`member\`: claimable if the user already has the rewards account, or if \`daysUntilBirthday\` still clears the signup cutoff
-- \`missed\`: cutoff already passed for this birthday
+- \`member\`: programs the user marked. Check \`guidance\`, prior purchases and account coupons
+- \`join\`: enrollment is open. Use \`signupUrl\` and explain when the birthday reward may arrive
+- \`check\`: birthday signup timing is unclear. Show any separate \`welcomeOffer\` with its purchase conditions
+- \`missed\`: advance signup closed for a new member. This says nothing about an existing member’s reward
 - \`notActuallyFree\`: chains people still drive to that removed or gated their birthday freebie
 - \`bsList\`: backwards-compatible alias of \`notActuallyFree\` (registry stamp remains \`BS\`)
 - \`mapsUrl\` and \`mapsUrlMobile\` (mobile routes cap at 5 stops)
 - \`icsUrl\`
-- every brand's verbatim \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, and \`signupCutoffLabel\`
+- each brand’s rule summary in \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, and \`signupCutoffLabel\`
 
 ## How to interpret verdicts
 
-- \`FREE\`: a real no-purchase birthday item, according to the quoted rule
+- \`FREE\`: a real no-purchase birthday item, under the listed conditions
 - \`NEEDS $\`: a birthday perk that still requires spend, a prior purchase, or a paid transaction
 - \`BS\`: points multipliers, discontinued freebies, or tier-gated crumbs that are not a real freebie. Tell the user this is **not actually free**.
+- \`JOIN\`, \`TOMORROW\`, \`CHECK\`: signup guidance. A welcome offer and a birthday reward can have different dates. Use \`verdict\` for any purchase requirement
 - \`MISSED\`: the advance signup window for this birthday has already closed
 - \`NO PERK FOUND\`: live verification found no birthday perk on that page
 
-Always quote the \`quote\` field. Prefer official \`sourceUrl\` values. If \`sourceType\` is \`tracker\`, say the rule is tracker-sourced.
+Paraphrase registry summaries and link to the brand. Only live checks return an extracted quote. Prefer official \`sourceUrl\` values. If \`sourceType\` is \`tracker\`, say the rule is tracker-sourced.
 
 ## Optional local verification
 
@@ -70,11 +75,11 @@ Invalid \`birthday\` query values return HTTP 400. \`POST /api/verify\` returns 
 
 Give the user:
 
-1. A short crawl plan split into walk-in, app/member, missed cutoff, and not actually free.
-2. The verbatim rule for each recommended stop.
-3. The Google Maps route URL.
-4. The \`.ics\` reminder link for advance-cutoff brands.
-5. Honest notes: ID required, membership required, purchase required, missed this year, or not actually free.
+1. Separate walk-ins, current memberships, new signups, unconfirmed timing, advance signup and restricted offers.
+2. Give the conditions and source link for each stop.
+3. Use the visitor’s selected route if supplied. Otherwise the default Maps link includes only walk-ins.
+4. Share the \`.ics\` reminder link for programs that still require enrollment.
+5. Flag ID checks, purchase requirements, delayed rewards and limited stock.
 
 Never fabricate a freebie that the quote does not support.
 `;

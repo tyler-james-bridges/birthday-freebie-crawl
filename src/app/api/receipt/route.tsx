@@ -1,3 +1,4 @@
+import { memberIdsFromQuery } from "@/lib/memberships";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
@@ -6,7 +7,7 @@ import {
   formatBirthdayLabel,
   resolveBirthdayQuery,
 } from "@/lib/birthday";
-import { buildCrawlPlan } from "@/lib/crawl";
+import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
 import { normalizeCity } from "@/lib/city";
 import { displayStamp } from "@/lib/labels";
 
@@ -31,10 +32,9 @@ export async function GET(request: Request): Promise<Response> {
     .map((id) => id.trim())
     .filter(Boolean);
 
-  const plan = buildCrawlPlan({ birthday, city });
-  const selected = stopIds.length
-    ? plan.brands.filter((brand) => stopIds.includes(brand.id))
-    : [];
+  const plan = buildCrawlPlan({ birthday, city, memberIds: memberIdsFromQuery(url.searchParams) });
+  const selected = selectedStops(plan, stopIds);
+  const needsPurchase = selected.some((brand) => brand.stamp === "NEEDS $");
   const skippedNotFree = plan.notActuallyFree.length;
 
   const [regular, bold] = await Promise.all([
@@ -84,7 +84,7 @@ export async function GET(request: Request): Promise<Response> {
           {selected.length === 0 ? (
             <div style={{ display: "flex", fontSize: 24 }}>NO STOPS CHECKED</div>
           ) : (
-            selected.slice(0, 12).map((brand) => (
+            selected.map((brand) => (
               <div
                 key={brand.id}
                 style={{
@@ -126,8 +126,8 @@ export async function GET(request: Request): Promise<Response> {
             fontWeight: 700,
           }}
         >
-          <span>TOTAL</span>
-          <span style={{ color: "#2B6E4F" }}>$0.00 PAID</span>
+          <span>BEFORE YOU GO</span>
+          <span>{needsPurchase ? "CHECK SPEND RULES" : "CONFIRM OFFERS"}</span>
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 22, letterSpacing: 4 }}>
           {"- ".repeat(24).trim()}

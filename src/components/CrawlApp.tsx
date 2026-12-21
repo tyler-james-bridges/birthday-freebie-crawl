@@ -4,23 +4,35 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
 import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
-import { DEFAULT_BIRTHDAY, DEFAULT_CITY, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
+import { Memberships, useMemberships } from "@/components/Memberships";
+import { DEFAULT_BIRTHDAY, DEFAULT_CITY, currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
-import { buildCrawlPlan, defaultReceiptStops } from "@/lib/crawl";
-import { countdownPill, formatBirthdayShort, isSelectableStop } from "@/lib/labels";
+import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
+import { countdownPill, formatBirthdayShort } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
-import type { AppMode, ClassifiedBrand, FilterTab } from "@/lib/types";
+import type { AppMode, ClassifiedBrand } from "@/lib/types";
 
+type FilterTab = "all" | "walkIn" | "member" | "join" | "notActuallyFree";
 const TABS: Array<{ id: FilterTab; label: string }> = [
   { id: "all", label: "All" },
   { id: "walkIn", label: "Walk-in" },
-  { id: "appRequired", label: "App" },
-  { id: "missed", label: "Missed" },
-  { id: "notFree", label: "Not free" },
+  { id: "member", label: "Members" },
+  { id: "join", label: "Join" },
+  { id: "notActuallyFree", label: "Not free" },
 ];
+const NO_MEMBERSHIPS: string[] = [];
 
 function subscribeNoop(): () => void {
   return () => {};
+}
+
+function subscribeDay(refresh: () => void) {
+  const timer = window.setInterval(refresh, 60_000);
+  document.addEventListener("visibilitychange", refresh);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", refresh);
+  };
 }
 
 function subscribeMobile(onStoreChange: () => void): () => void {
@@ -45,23 +57,14 @@ function getServerMobileSnapshot(): boolean {
   return true;
 }
 
+function offerGroup(brand: ClassifiedBrand) {
+  return brand.bucket === "check" && brand.welcomeOffer ? "welcome" : brand.bucket;
+}
+
 function matchesTab(brand: ClassifiedBrand, tab: FilterTab): boolean {
-  switch (tab) {
-    case "all":
-      return true;
-    case "walkIn":
-      return brand.bucket === "walkIn";
-    case "appRequired":
-      return brand.bucket === "member";
-    case "missed":
-      return brand.bucket === "missed";
-    case "notFree":
-      return brand.bucket === "notActuallyFree";
-    default: {
-      const exhaustive: never = tab;
-      return exhaustive;
-    }
-  }
+  if (tab === "member") return brand.isMember;
+  if (tab === "join") return brand.bucket === "join" || offerGroup(brand) === "welcome";
+  return tab === "all" || brand.bucket === tab;
 }
 
 function TerminalIcon({ size = 12 }: { size?: number }) {
@@ -171,7 +174,8 @@ function PinIcon() {
   );
 }
 
-export function CrawlApp() {
+export function CrawlApp({ initialDay }: { initialDay: string }) {
+  const today = useSyncExternalStore(subscribeDay, currentDay, () => initialDay);
   const [mode, setMode] = useState<AppMode>("human");
   const [month, setMonth] = useState(DEFAULT_BIRTHDAY.month);
   const [day, setDay] = useState(DEFAULT_BIRTHDAY.day);
@@ -185,20 +189,26 @@ export function CrawlApp() {
   const [copied, setCopied] = useState(false);
   const origin = useSyncExternalStore(subscribeNoop, getOriginSnapshot, getServerOriginSnapshot);
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
+  const memberships = useMemberships();
+  const memberIds = origin ? memberships.ids : NO_MEMBERSHIPS;
 
   const maxDay = daysInMonth(2024, month);
   const safeDay = Math.min(day, maxDay);
-  const dateValue = `2026-${String(month).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
+  const dateValue = `${month === 2 && safeDay === 29 ? "2024" : today.slice(0, 4)}-${String(month).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
 
   const plan = useMemo(
-    () => buildCrawlPlan({ birthday: { month, day: safeDay }, city, origin }),
-    [month, safeDay, city, origin],
+    () => buildCrawlPlan({
+      birthday: { month, day: safeDay },
+      city,
+      origin,
+      now: new Date(`${today}T12:00:00-07:00`),
+      memberIds,
+    }),
+    [month, safeDay, city, origin, today, memberIds],
   );
 
   const visibleBrands = plan.brands.filter((brand) => matchesTab(brand, tab));
-  const checkedBrands = plan.brands.filter(
-    (brand) => checked.includes(brand.id) && isSelectableStop(brand.bucket),
-  );
+  const checkedBrands = selectedStops(plan, checked);
   const maps = buildMapsRoute(
     checkedBrands.map((brand) => ({
       name: brand.name,
@@ -208,23 +218,31 @@ export function CrawlApp() {
   );
 
   const birthdayParam = formatBirthdayParam({ month, day: safeDay });
-  const fallbackStops = defaultReceiptStops(plan);
-  const receiptStopIds = checked.length > 0 ? checked : fallbackStops.map((brand) => brand.id);
-  const receiptHref = `/api/receipt?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(plan.city)}&stops=${encodeURIComponent(receiptStopIds.join(","))}`;
-  const icsHref = `/api/ics?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(plan.city)}`;
-  const agentPrompt = `Read ${origin || "https://<origin>"}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${plan.city}.`;
+  const checkedIds = checkedBrands.map((brand) => brand.id);
+  const receiptMembers = checkedBrands.filter((brand) => brand.isMember).map((brand) => brand.id);
+  const crawl = new URLSearchParams({ birthday: birthdayParam, city: plan.city });
+  const receipt = new URLSearchParams(crawl);
+  if (checkedIds.length) receipt.set("stops", checkedIds.join(","));
+  if (receiptMembers.length) receipt.set("members", receiptMembers.join(","));
+  const receiptPath = `/api/receipt?${receipt}`;
+  const visibleMembers = plan.brands.filter((brand) => brand.isMember).map((brand) => brand.id);
+  if (visibleMembers.length) crawl.set("members", visibleMembers.join(","));
+  const agentPrompt = [
+    `Read ${origin || "https://<origin>"}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${plan.city}.`,
+    visibleMembers.length && `My rewards memberships (members=${visibleMembers.join(",")}). Check each reward before adding stops.`,
+    checkedIds.length && `Checked stops: ${checkedIds.join(", ")}.`,
+    maps.url && `Use this route for my selected stops: ${maps.url}`,
+    maps.note,
+  ].filter(Boolean).join("\n");
 
-  const walkInBrands = visibleBrands.filter((brand) => brand.bucket === "walkIn");
-  const memberBrands = visibleBrands.filter((brand) => brand.bucket === "member");
-  const missedBrands = visibleBrands.filter((brand) => brand.bucket === "missed");
-  const notFreeBrands = visibleBrands.filter((brand) => brand.bucket === "notActuallyFree");
-  const tabCounts: Record<FilterTab, number> = {
-    all: plan.brands.length,
-    walkIn: plan.walkIn.length,
-    appRequired: plan.member.length,
-    missed: plan.missed.length,
-    notFree: plan.notActuallyFree.length,
-  };
+  function updateMemberships(next: string[]) {
+    memberships.save(next);
+    setChecked((current) => current.filter((id) => !memberIds.includes(id) || next.includes(id)));
+  }
+
+  function toggleMembership(id: string) {
+    updateMemberships(memberIds.includes(id) ? memberIds.filter((item) => item !== id) : [...memberIds, id]);
+  }
 
   function toggleCheck(id: string) {
     setChecked((current) =>
@@ -238,25 +256,29 @@ export function CrawlApp() {
     window.setTimeout(() => setCopied(false), 1500);
   }
 
-  function renderGroup(title: string, brands: ClassifiedBrand[], tone: "plain" | "bad" = "plain") {
+  function renderGroup(bucket: ReturnType<typeof offerGroup>, title: string, help?: string) {
+    const brands = visibleBrands.filter((brand) => offerGroup(brand) === bucket);
     if (brands.length === 0) return null;
     return (
       <section className="section">
-        <div className={`section-head${tone === "bad" ? " bad" : ""}`}>
-          <span>
-            {title}
-            {tone === "bad" ? ` (${brands.length})` : ""}
-          </span>
-          {tone === "plain" ? <span>{brands.length}</span> : null}
+        <div className={`section-head${bucket === "notActuallyFree" ? " bad" : ""}`}>
+          <h2>{title}</h2>
+          <span>{brands.length}</span>
         </div>
+        {help ? <p className="section-help">{help}</p> : null}
         <div className="group">
           {brands.map((brand) => (
             <BrandRow
               key={brand.id}
               brand={brand}
-              checked={checked.includes(brand.id)}
+              checked={checkedIds.includes(brand.id)}
               expanded={expanded === brand.id}
               onToggleCheck={() => toggleCheck(brand.id)}
+              onToggleMembership={() => {
+                toggleMembership(brand.id);
+                setTab("all");
+                requestAnimationFrame(() => document.getElementById(`offer-${brand.id}`)?.focus());
+              }}
               onToggleExpand={() =>
                 setExpanded((current) => (current === brand.id ? null : brand.id))
               }
@@ -330,46 +352,36 @@ export function CrawlApp() {
         )}
         <span className="summary-pill">
           <ListIcon />
-          {plan.walkIn.length} walk-in · {plan.member.length} app
+          {plan.walkIn.length} walk-in · {visibleMembers.length} joined
         </span>
       </div>
 
       {mode === "human" ? (
         <>
-          <div
-            className="hand-bar"
-            role="button"
-            tabIndex={0}
-            onClick={() => setMode("agent")}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                setMode("agent");
-              }
-            }}
-          >
-            <div className="hand-main">
+          <Memberships
+            memberIds={memberIds}
+            temporary={memberships.temporary}
+            onToggle={toggleMembership}
+            onClear={() => updateMemberships([])}
+          />
+          <div className="hand-bar">
+            <button type="button" className="hand-main" onClick={() => setMode("agent")}>
               <span className="hand-icon">
                 <TerminalIcon size={14} />
               </span>
               <span className="hand-copy">
                 <span className="hand-title">Hand to Agent</span>
-                <span className="hand-sub mono">/SKILL.md</span>
+                <span className="hand-sub">
+                  {visibleMembers.length ? "Includes your memberships" : "/SKILL.md"}
+                </span>
               </span>
-            </div>
-            <button
-              type="button"
-              className="copy-pill"
-              onClick={(event) => {
-                event.stopPropagation();
-                void copyPrompt();
-              }}
-            >
+            </button>
+            <button type="button" className="copy-pill" onClick={() => void copyPrompt()}>
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
 
-          <div className="filters" role="tablist" aria-label="Offer filters">
+          <div className="filters" role="group" aria-label="Offer filters">
             {TABS.map((item) => (
               <button
                 key={item.id}
@@ -377,15 +389,18 @@ export function CrawlApp() {
                 aria-pressed={tab === item.id}
                 onClick={() => setTab(item.id)}
               >
-                {item.label} {tabCounts[item.id]}
+                {item.label} {plan.brands.filter((brand) => matchesTab(brand, item.id)).length}
               </button>
             ))}
           </div>
 
-          {renderGroup("Walk in with ID", walkInBrands)}
-          {renderGroup("If you already have the app", memberBrands)}
-          {renderGroup("Missed this year", missedBrands)}
-          {renderGroup("Skip — not actually free", notFreeBrands, "bad")}
+          {renderGroup("walkIn", "Walk in with ID")}
+          {renderGroup("member", "Your memberships", "Check your account for the reward before adding a stop.")}
+          {renderGroup("join", "Join today")}
+          {renderGroup("welcome", "Welcome offers", "These signup perks are separate from birthday rewards. Check when each one loads.")}
+          {renderGroup("check", "Check with the brand", "Birthday signup timing is unconfirmed. Check before you go.")}
+          {renderGroup("missed", "Advance signup required")}
+          {renderGroup("notActuallyFree", "Not free")}
 
           {visibleBrands.length === 0 ? <p className="note">No offers match this filter.</p> : null}
 
@@ -421,11 +436,11 @@ export function CrawlApp() {
                 Route · 0 stops
               </span>
             )}
-            <a className="dock-btn" href={receiptHref} target="_blank" rel="noreferrer">
+            <a className="dock-btn" href={receiptPath} target="_blank" rel="noreferrer">
               <ReceiptIcon />
               Receipt
             </a>
-            <a className="dock-btn" href={icsHref} aria-label="Download calendar reminder">
+            <a className="dock-btn" href={plan.icsUrl} aria-label="Download calendar reminder">
               <CalendarDockIcon />
               Calendar
             </a>
@@ -436,7 +451,10 @@ export function CrawlApp() {
           origin={origin}
           birthdayParam={birthdayParam}
           city={plan.city}
-          checkedIds={checkedBrands.map((brand) => brand.id)}
+          agentPrompt={agentPrompt}
+          crawlPath={`/api/crawl?${crawl}`}
+          receiptPath={receiptPath}
+          icsUrl={plan.icsUrl}
           verifyUrl={verifyUrl}
           verifyBusy={busy}
           verifyError={check.status === "error" ? check.message : null}

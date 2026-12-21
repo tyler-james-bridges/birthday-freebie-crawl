@@ -7,6 +7,7 @@ import {
   nextBirthdayYmd,
   ymdToIcsDate,
 } from "@/lib/birthday";
+import { signupCutoffLabel } from "@/lib/classify";
 import { brandVisibleInCity } from "@/lib/city";
 import type { BirthdayInput, Brand, Ymd } from "@/lib/types";
 
@@ -49,16 +50,17 @@ export function reminderDateForBirthday(
   birthday: BirthdayInput,
   now: Date = new Date(),
   timeZone: string = DEFAULT_TIMEZONE,
+  leadDays = 30,
 ): { reminder: Ymd; birthdayDate: Ymd; rolledToFollowingYear: boolean } {
   const today = getZonedYmd(now, timeZone);
   let birthdayDate = nextBirthdayYmd(birthday, today);
-  let reminder = addDays(birthdayDate, -30);
+  let reminder = addDays(birthdayDate, -leadDays);
   let rolledToFollowingYear = false;
 
   if (compareYmd(reminder, today) < 0) {
     const dayAfterBirthday = addDays(birthdayDate, 1);
     birthdayDate = nextBirthdayYmd(birthday, dayAfterBirthday);
-    reminder = addDays(birthdayDate, -30);
+    reminder = addDays(birthdayDate, -leadDays);
     rolledToFollowingYear = true;
   }
 
@@ -77,18 +79,27 @@ export function buildBirthdayIcs(options: {
   birthday: BirthdayInput;
   city: string;
   brands: Brand[];
+  memberIds?: readonly string[];
   now?: Date;
   timeZone?: string;
   uidHost?: string;
 }): string {
   const now = options.now ?? new Date();
   const timeZone = options.timeZone ?? DEFAULT_TIMEZONE;
+  const brands = advanceCutoffBrands(options.brands, options.city).filter(
+    (brand) => !options.memberIds?.includes(brand.id),
+  );
+  const leadDays = Math.max(30, ...brands.map((brand) =>
+    brand.bucketMode === "month-prior"
+      ? Math.max(options.birthday.day, brand.cutoffDays)
+      : brand.cutoffDays,
+  ));
   const { reminder, birthdayDate } = reminderDateForBirthday(
     options.birthday,
     now,
     timeZone,
+    leadDays,
   );
-  const brands = advanceCutoffBrands(options.brands, options.city);
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const uid = `birthday-crawl-${ymdToIcsDate(birthdayDate)}-${options.city
     .toLowerCase()
@@ -97,14 +108,12 @@ export function buildBirthdayIcs(options: {
   const descriptionLines = [
     `Birthday: ${formatBirthdayLabel(options.birthday)} (${ymdToIcsDate(birthdayDate)})`,
     `City: ${options.city}`,
-    "Sign up or save your birthday on these rewards accounts before the cutoff:",
+    brands.length
+      ? "Sign up or save your birthday on these accounts before the cutoff."
+      : "Check that your birthday and contact preferences are up to date in your rewards accounts.",
     ...brands.map(
       (brand) =>
-        `- ${brand.name}: ${brand.offer} | cutoff: ${
-          brand.bucketMode === "month-prior"
-            ? "before the 1st of birthday month"
-            : `${brand.cutoffDays} day(s) ahead`
-        } | ${brand.sourceUrl}`,
+        `- ${brand.name}: ${brand.offer} | ${brand.signupNote ?? signupCutoffLabel(brand)} | ${brand.sourceUrl}`,
     ),
   ];
 

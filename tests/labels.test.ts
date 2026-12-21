@@ -5,6 +5,7 @@ import {
   displayStamp,
   isSelectableStop,
   localityLine,
+  stampTone,
   stopsLabel,
 } from "@/lib/labels";
 
@@ -13,7 +14,13 @@ describe("plain-English labels", () => {
     expect(displayStamp("FREE")).toBe("FREE");
     expect(displayStamp("NEEDS $")).toBe("PURCHASE REQ");
     expect(displayStamp("BS")).toBe("NOT FREE");
-    expect(displayStamp("MISSED")).toBe("MISSED");
+    expect(displayStamp("MISSED")).toBe("PRIOR SIGNUP");
+    expect(displayStamp("JOIN")).toBe("JOIN");
+    expect(displayStamp("TOMORROW")).toBe("TOMORROW");
+    expect(displayStamp("CHECK")).toBe("CHECK");
+    expect(stampTone("JOIN")).toBe("free");
+    expect(stampTone("TOMORROW")).toBe("free");
+    expect(stampTone("CHECK")).toBe("missed");
     expect(displayStamp("NO PERK FOUND")).toBe("NO PERK");
   });
 
@@ -25,12 +32,17 @@ describe("plain-English labels", () => {
     expect(stopsLabel(3)).toBe("3 stops selected");
   });
 
-  it("formats the warm countdown chip and blocks missed or not-free stops", () => {
+  it("formats the countdown chip", () => {
     expect(displayCountdown(0)).toBe("TODAY");
     expect(displayCountdown(1)).toBe("TOMORROW · 1 DAY");
     expect(displayCountdown(12)).toBe("IN 12 DAYS");
+  });
+
+  it("allows only walk-ins and self-reported memberships on a route", () => {
     expect(isSelectableStop("walkIn")).toBe(true);
     expect(isSelectableStop("member")).toBe(true);
+    expect(isSelectableStop("join")).toBe(false);
+    expect(isSelectableStop("check")).toBe(false);
     expect(isSelectableStop("missed")).toBe(false);
     expect(isSelectableStop("notActuallyFree")).toBe(false);
   });
