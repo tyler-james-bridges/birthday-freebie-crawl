@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -31,12 +31,50 @@ jobs:
           npm ci
           npm run build
           npx playwright install --with-deps chromium
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
 
       - name: Run prove-it visual proof
         uses: tyler-james-bridges/prove-it@main
         with:
           command: node scripts/pr-proof.mjs
           post: "true"
+
+      - name: Record mobile walkthrough GIF
+        if: always()
+        env:
+          PORT: "3000"
+        run: |
+          set -euo pipefail
+          mkdir -p .prove-it
+          ./node_modules/.bin/next start -H 127.0.0.1 -p 3000 > .prove-it/walkthrough-server.log 2>&1 &
+          echo $! > .prove-it/walkthrough-server.pid
+          healthy=0
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"status":"healthy"'; then
+              healthy=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$healthy" -ne 1 ]; then
+            echo "Walkthrough server did not become healthy"
+            cat .prove-it/walkthrough-server.log || true
+            if [ -f .prove-it/walkthrough-server.pid ]; then
+              kill "$(cat .prove-it/walkthrough-server.pid)" 2>/dev/null || true
+            fi
+            exit 1
+          fi
+          set +e
+          node scripts/pr-proof-walkthrough.mjs
+          walkthrough_status=$?
+          set -e
+          if [ -f .prove-it/walkthrough-server.pid ]; then
+            kill "$(cat .prove-it/walkthrough-server.pid)" 2>/dev/null || true
+          fi
+          exit "$walkthrough_status"
 
       - name: Upload visual proof artifacts
         if: always()
@@ -46,6 +84,7 @@ jobs:
           path: |
             .prove-it/artifacts/**
             .prove-it/visual-proof.png
+            .prove-it/walkthrough.gif
           if-no-files-found: warn
 
       - name: Live qai checks
@@ -106,6 +145,97 @@ jobs:
             kill "$(cat .prove-it/qai-server.pid)" 2>/dev/null || true
           fi
 
+      - name: Publish proof media to orphan branch pr-proof-assets
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          SHORT_SHA="${HEAD_SHA:0:7}"
+          DEST_REL="pr-${PR_NUMBER}/${SHORT_SHA}"
+          MEDIA_META=".prove-it/published-media.json"
+          export MEDIA_META
+          mkdir -p .prove-it
+
+          skip_publish() {
+            echo "$1"
+            node --input-type=module -e 'import { writeFileSync } from "node:fs"; writeFileSync(process.env.MEDIA_META, `${JSON.stringify({ published: false, reason: process.argv[1] }, null, 2)}\n`);' "$1"
+            exit 0
+          }
+
+          if [ -z "${GITHUB_TOKEN:-}" ]; then
+            skip_publish "Skipping proof media publish: GITHUB_TOKEN is unavailable"
+          fi
+
+          REMOTE="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/proof-assets
+          mkdir -p /tmp/proof-assets
+          git -C /tmp/proof-assets init
+          git -C /tmp/proof-assets remote add origin "$REMOTE"
+          git -C /tmp/proof-assets config user.name "github-actions[bot]"
+          git -C /tmp/proof-assets config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git -C /tmp/proof-assets ls-remote --exit-code --heads origin pr-proof-assets >/dev/null 2>&1; then
+            git -C /tmp/proof-assets fetch --depth 1 origin pr-proof-assets
+            git -C /tmp/proof-assets checkout -B pr-proof-assets FETCH_HEAD
+          else
+            git -C /tmp/proof-assets checkout --orphan pr-proof-assets
+            git -C /tmp/proof-assets rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          DEST="/tmp/proof-assets/${DEST_REL}"
+          mkdir -p "$DEST"
+          copied=0
+          copy_if_present() {
+            local src="$1"
+            local name="$2"
+            if [ -f "$src" ]; then
+              cp "$src" "$DEST/$name"
+              copied=$((copied + 1))
+            fi
+          }
+
+          copy_if_present ".prove-it/visual-proof.png" "visual-proof.png"
+          copy_if_present ".prove-it/walkthrough.gif" "walkthrough.gif"
+          copy_if_present ".prove-it/artifacts/walkthrough.gif" "walkthrough.gif"
+          if [ -d .prove-it/artifacts ]; then
+            while IFS= read -r -d '' png; do
+              cp "$png" "$DEST/$(basename "$png")"
+              copied=$((copied + 1))
+            done < <(find .prove-it/artifacts -maxdepth 1 -type f -name '*.png' -print0)
+          fi
+
+          if [ "$copied" -eq 0 ]; then
+            skip_publish "Skipping proof media publish: no screenshots or GIF were generated"
+          fi
+
+          git -C /tmp/proof-assets add "$DEST_REL"
+          if git -C /tmp/proof-assets diff --cached --quiet; then
+            echo "Proof media already published for ${DEST_REL}"
+          else
+            git -C /tmp/proof-assets commit -m "proof: PR #${PR_NUMBER} ${SHORT_SHA}"
+            if ! git -C /tmp/proof-assets push origin pr-proof-assets; then
+              git -C /tmp/proof-assets pull --rebase origin pr-proof-assets
+              git -C /tmp/proof-assets push origin pr-proof-assets
+            fi
+          fi
+
+          DEST="$DEST" DEST_REL="$DEST_REL" SHORT_SHA="$SHORT_SHA" MEDIA_META="$MEDIA_META" node --input-type=module -e '
+            import { readdirSync, writeFileSync } from "node:fs";
+            const dest = process.env.DEST;
+            const files = readdirSync(dest).sort();
+            const payload = {
+              published: true,
+              prNumber: process.env.PR_NUMBER,
+              shortSha: process.env.SHORT_SHA,
+              baseUrl: `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/pr-proof-assets/${process.env.DEST_REL}`,
+              files,
+            };
+            writeFileSync(process.env.MEDIA_META, `${JSON.stringify(payload, null, 2)}\n`);
+          '
+
       - name: Update PR visual proof comment
         if: always() && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v7
@@ -118,6 +248,8 @@ jobs:
             };
             let summary = {};
             try { summary = JSON.parse(fs.readFileSync('.prove-it/artifacts/proof-summary.json', 'utf8')); } catch {}
+            let media = { published: false, files: [] };
+            try { media = JSON.parse(fs.readFileSync('.prove-it/published-media.json', 'utf8')); } catch {}
             const qaiCheck = read('.prove-it/qai-check.txt', 'qai check did not run');
             const qaiRisk = read('.prove-it/qai-risk.txt', 'SKIPPED');
             const overflow = summary.overflow || 'not recorded';
@@ -125,17 +257,46 @@ jobs:
             const skillBytes = summary.skillBytes ?? 'not recorded';
             const verdict = summary.verdict || 'unknown';
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = [
-              marker,
-              '<details>',
-              '<summary>PR visual proof</summary>',
-              '',
+            const publishedFiles = Array.isArray(media.files) ? media.files : [];
+            const mediaUrl = (name) => `${media.baseUrl}/${encodeURIComponent(name)}`;
+            const hasPublished = Boolean(media.published && media.baseUrl);
+            const screenshotNames = publishedFiles
+              .filter((name) => name.endsWith('.png') && name !== 'visual-proof.png')
+              .sort((a, b) => a.localeCompare(b));
+            const body = [marker, '## PR visual proof', ''];
+
+            if (hasPublished && publishedFiles.includes('walkthrough.gif')) {
+              body.push(`![Walkthrough](${mediaUrl('walkthrough.gif')})`, '');
+            }
+            if (hasPublished && publishedFiles.includes('visual-proof.png')) {
+              body.push(`![Visual proof](${mediaUrl('visual-proof.png')})`, '');
+            }
+            if (!hasPublished) {
+              body.push(`Inline media was not published for this run. Download the [pr-visual-proof](${runUrl}) artifact for screenshots.`, '');
+            }
+
+            body.push(
               `**Verdict:** \`${verdict}\``,
               '',
               `- Human 390px overflow: ${overflow}`,
               `- Agent \`GET /SKILL.md\`: ${skillBytes} bytes`,
               `- Agent \`GET /api/health\`: \`${health}\``,
-              `- Artifacts: [pr-visual-proof](${runUrl}) (\`human-mobile.png\`, \`human-desktop.png\`, \`agent-view.png\`, \`visual-proof.png\`)`,
+              `- Backup artifacts: [pr-visual-proof](${runUrl})`,
+              '',
+            );
+
+            if (hasPublished && screenshotNames.length > 0) {
+              body.push('<details>', '<summary>All captured screenshots</summary>', '');
+              for (const name of screenshotNames) {
+                const label = name.replace(/\.png$/i, '').replaceAll('-', ' ');
+                body.push(`![${label}](${mediaUrl(name)})`, '');
+              }
+              body.push('</details>', '');
+            }
+
+            body.push(
+              '<details>',
+              '<summary>qai check and risk</summary>',
               '',
               '#### qai check',
               '```',
@@ -148,7 +309,7 @@ jobs:
               '```',
               '',
               '</details>',
-            ].join('\n');
+            );
 
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -162,14 +323,14 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 comment_id: existing.id,
-                body,
+                body: body.join('\n'),
               });
             } else {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: context.issue.number,
-                body,
+                body: body.join('\n'),
               });
             }
 
