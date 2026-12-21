@@ -26,7 +26,19 @@ export function BrandRow({
 
   return (
     <div className="row">
-      <div className="row-main">
+      <div
+        className="row-main"
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        onClick={onToggleExpand}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onToggleExpand();
+          }
+        }}
+      >
         {selectable ? (
           <button
             type="button"
@@ -34,39 +46,38 @@ export function BrandRow({
             role="checkbox"
             aria-checked={checked}
             aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
-            onClick={onToggleCheck}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleCheck();
+            }}
           >
-            {checked ? (
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <path
-                  d="M3 7.2 5.6 10 11 4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            ) : null}
+            <span className="check-face">
+              {checked ? (
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                  <path
+                    d="M3 7.2 5.6 10 11 4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              ) : null}
+            </span>
           </button>
         ) : (
           <span className={`dot${brand.bucket === "notActuallyFree" ? " bad" : ""}`} aria-hidden="true" />
         )}
-        <div>
+        <div className="row-copy">
           <div className={`brand${selectable ? "" : " muted"}`}>{brand.name}</div>
           <div className="offer">{brand.offer}</div>
           <div className="meta">{localityLine(brand.locality, brand.local)}</div>
         </div>
         <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
-        <button
-          type="button"
-          className="chevron"
-          aria-expanded={expanded}
-          aria-label={`${expanded ? "Hide" : "Show"} details for ${brand.name}`}
-          onClick={onToggleExpand}
-        >
+        <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">
           ›
-        </button>
+        </span>
       </div>
       {expanded ? (
         <div className="expand">

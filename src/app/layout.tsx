@@ -1,22 +1,37 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
 });
 
-const plexMono = IBM_Plex_Mono({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
-  variable: "--font-ibm-plex-mono",
+  variable: "--font-mono",
 });
 
+const description =
+  "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://birthday-freebie-crawl.vercel.app"),
   title: "Birthday Freebie Crawl",
-  description:
-    "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.",
+  description,
+  openGraph: {
+    title: "Birthday Freebie Crawl",
+    description,
+    type: "website",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Birthday Freebie Crawl",
+    description,
+  },
 };
 
 export const viewport: Viewport = {
@@ -27,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable} h-full`}>
+    <html lang="en" className={`${dmSans.variable} ${jetbrainsMono.variable} h-full`}>
       <body className="min-h-full">{children}</body>
     </html>
   );

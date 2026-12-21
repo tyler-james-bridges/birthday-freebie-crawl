@@ -69,12 +69,31 @@ function matchesTab(brand: ClassifiedBrand, tab: FilterTab): boolean {
   }
 }
 
-function Spark() {
+function TerminalIcon({ size = 12 }: { size?: number }) {
   return (
-    <svg className="spark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <svg className="term-icon" width={size} height={size} viewBox="0 0 14 14" aria-hidden="true">
       <path
-        d="M6.4 1 2.8 6.4h2.6L5.2 11 9.2 5.4H6.6L6.4 1Z"
-        fill="currentColor"
+        d="M2.4 3.4 6.1 7 2.4 10.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M7.4 10.6h4.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg className="list-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        d="M2 3h8M2 6h8M2 9h5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -89,6 +108,60 @@ function CalendarIcon() {
   );
 }
 
+function ReceiptIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M4.4 2.4h9.2c.6 0 1 .4 1 1v12.1l-1.7-1.15-1.7 1.15-1.7-1.15-1.7 1.15-1.7-1.15-1.7 1.15V3.4c0-.6.4-1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M6.4 6.4h5.2M6.4 9h5.2M6.4 11.6h3.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CalendarDockIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <rect
+        x="2.4"
+        y="3.6"
+        width="13.2"
+        height="12"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 2.2v2.8M12 2.2v2.8M2.4 7.4h13.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function RouteIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M5 13 13 5M7.2 5H13v5.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function PinIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -99,14 +172,6 @@ function PinIcon() {
         strokeWidth="1.4"
       />
       <circle cx="7" cy="5.6" r="1.3" fill="currentColor" />
-    </svg>
-  );
-}
-
-function BoltIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path d="M7.6 1.2 3 7.6h3.1L6 12.8 11 6.2H7.8L7.6 1.2Z" fill="currentColor" />
     </svg>
   );
 }
@@ -254,7 +319,7 @@ export function CrawlApp() {
             Human
           </button>
           <button type="button" aria-pressed={mode === "agent"} onClick={() => setMode("agent")}>
-            <Spark /> Agent
+            <TerminalIcon /> Agent
           </button>
         </div>
       </header>
@@ -304,24 +369,42 @@ export function CrawlApp() {
           </button>
         )}
         <span className="summary-pill">
-          <Spark />
+          <ListIcon />
           {plan.walkIn.length} walk-in · {plan.member.length} app
         </span>
       </div>
 
       {mode === "human" ? (
         <>
-          <div className="hand-bar">
-            <button type="button" className="hand-main" onClick={() => setMode("agent")}>
-              <span className="bolt">
-                <BoltIcon />
+          <div
+            className="hand-bar"
+            role="button"
+            tabIndex={0}
+            onClick={() => setMode("agent")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setMode("agent");
+              }
+            }}
+          >
+            <div className="hand-main">
+              <span className="hand-icon">
+                <TerminalIcon size={14} />
               </span>
               <span className="hand-copy">
                 <span className="hand-title">Hand to Agent</span>
                 <span className="hand-sub mono">/SKILL.md</span>
               </span>
-            </button>
-            <button type="button" className="copy-pill" onClick={() => void copyPrompt()}>
+            </div>
+            <button
+              type="button"
+              className="copy-pill"
+              onClick={(event) => {
+                event.stopPropagation();
+                void copyPrompt();
+              }}
+            >
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
@@ -334,7 +417,7 @@ export function CrawlApp() {
                 aria-pressed={tab === item.id}
                 onClick={() => setTab(item.id)}
               >
-                {item.label} ({tabCounts[item.id]})
+                {item.label} {tabCounts[item.id]}
               </button>
             ))}
           </div>
@@ -378,22 +461,22 @@ export function CrawlApp() {
           <div className="dock">
             {maps.url ? (
               <a className="route-btn" href={maps.url} target="_blank" rel="noreferrer">
-                <span aria-hidden="true">↗</span>
+                <RouteIcon />
                 Route · {checkedBrands.length} {checkedBrands.length === 1 ? "stop" : "stops"}
               </a>
             ) : (
               <span className="route-btn disabled">
-                <span aria-hidden="true">↗</span>
+                <RouteIcon />
                 Route · 0 stops
               </span>
             )}
             <a className="dock-btn" href={receiptHref} target="_blank" rel="noreferrer">
-              <span aria-hidden="true">▣</span>
+              <ReceiptIcon />
               Receipt
             </a>
             <a className="dock-btn" href={icsHref} aria-label="Download calendar reminder">
-              <span aria-hidden="true">▦</span>
-              .ics
+              <CalendarDockIcon />
+              Calendar
             </a>
           </div>
         </>
