@@ -68,7 +68,11 @@ jobs:
             sleep 1
           done
           if [ "$healthy" -ne 1 ]; then
-            echo "qai check failed: production server did not become healthy" | tee .prove-it/qai-check.txt
+            {
+              echo "qai check failed: production server did not become healthy"
+              echo "----- next start log -----"
+              cat .prove-it/qai-server.log || true
+            } | tee .prove-it/qai-check.txt
             echo "1" > .prove-it/qai-check.exit
             echo "SKIPPED" > .prove-it/qai-risk.txt
             if [ -f .prove-it/qai-server.pid ]; then
@@ -77,17 +81,20 @@ jobs:
             exit 0
           fi
 
+          # npm qai-cli@3.3.0 has no `check`/`risk`; GitHub main is v3.4.0.
           set +e
-          npx --yes qai-cli check http://127.0.0.1:3000 | tee .prove-it/qai-check.txt
-          check_status=${PIPESTATUS[0]}
+          npx --yes github:tyler-james-bridges/qai-cli check http://127.0.0.1:3000 > .prove-it/qai-check.txt 2>&1
+          check_status=$?
+          cat .prove-it/qai-check.txt
           set -e
           echo "$check_status" > .prove-it/qai-check.exit
 
           if [ -n "${TYPESAFE_API_KEY:-}" ]; then
             git fetch --no-tags origin "${{ github.event.pull_request.base.ref }}" || true
             set +e
-            npx --yes qai-cli risk --base "origin/${{ github.event.pull_request.base.ref }}" | tee .prove-it/qai-risk.txt
-            risk_status=${PIPESTATUS[0]}
+            npx --yes github:tyler-james-bridges/qai-cli risk --base "origin/${{ github.event.pull_request.base.ref }}" > .prove-it/qai-risk.txt 2>&1
+            risk_status=$?
+            cat .prove-it/qai-risk.txt
             set -e
             echo "$risk_status" > .prove-it/qai-risk.exit
           else
