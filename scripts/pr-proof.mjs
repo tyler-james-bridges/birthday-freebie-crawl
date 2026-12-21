@@ -323,6 +323,59 @@ async function proveHumanMobile(browser) {
   return overflow;
 }
 
+async function proveMemberships(browser) {
+  const page = await browser.newPage({ viewport: MOBILE, isMobile: true, hasTouch: true });
+  attachErrorCollectors(page, "memberships");
+  page.setDefaultTimeout(5000);
+  await page.clock.setFixedTime(new Date("2026-12-21T12:00:00-07:00"));
+  await page.goto(ORIGIN, { waitUntil: "networkidle" });
+
+  const row = page.locator(".row").filter({ hasText: "Dutch Bros" });
+  const tomorrow = row.getByText(/^tomorrow$/i);
+  const add = row.getByRole("checkbox", { name: "Add Dutch Bros" });
+  const memberships = page.getByRole("button", { name: "My memberships" });
+  const dialog = page.getByRole("dialog", { name: "My memberships" });
+  const done = dialog.getByRole("button", { name: "Done" });
+  const receipt = page.getByRole("link", { name: "Receipt" });
+  if (!(await tomorrow.isVisible())) {
+    fail(`Dutch Bros should show TOMORROW for birthday signup, saw ${await row.locator(".badge").innerText()}`);
+    await page.close();
+    return;
+  }
+  await page.getByRole("button", { name: /^Join [0-9]+$/ }).click();
+  await page.getByRole("heading", { name: "Welcome offers" }).waitFor();
+  await page.getByRole("link", { name: "Join Culver's" }).waitFor();
+  await page.getByText(/25% off/).waitFor();
+  await page.getByRole("button", { name: /^All [0-9]+$/ }).click();
+  await row.locator(".row-main").click();
+  await row.getByRole("link", { name: "Join Dutch Bros" }).waitFor();
+  if (await add.isVisible()) fail("A new Dutch Bros member can select tomorrow's reward today");
+
+  await memberships.click();
+  await dialog.getByRole("checkbox", { name: "Dutch Bros", exact: true }).check();
+  await assertNoHorizontalOverflow(page, "Membership picker");
+  await screenshot(page, "memberships-mobile.png");
+  await done.click();
+  await add.waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  await add.click();
+  await page.getByRole("link", { name: /Route · 1 stop/ }).waitFor();
+  const selected = new URL(await receipt.getAttribute("href"), ORIGIN);
+  if (selected.searchParams.get("members") !== "dutch-bros") fail("Receipt missed the selected membership");
+  if (selected.searchParams.get("stops") !== "dutch-bros") fail("Receipt missed Dutch Bros");
+
+  await memberships.click();
+  await dialog.getByRole("button", { name: "Clear all" }).click();
+  await done.click();
+  await tomorrow.waitFor();
+  await page.getByText("Route · 0 stops").waitFor();
+  if ((await receipt.getAttribute("href")).includes("dutch-bros")) {
+    fail("Receipt kept Dutch Bros after clearing memberships");
+  }
+  await assertNoHorizontalOverflow(page, "Mobile offers after clearing memberships");
+  await page.close();
+}
+
 async function proveHumanDesktop(browser) {
   const context = await browser.newContext({
     viewport: DESKTOP,
@@ -414,6 +467,7 @@ async function main() {
       : `scrollWidth ${overflow.scrollWidth} > ${overflow.innerWidth}`;
     await proveHumanDesktop(browser);
     await proveAgentView(browser);
+    await proveMemberships(browser);
 
     if (pageErrors.length > 0) {
       for (const error of pageErrors) fail(error);
