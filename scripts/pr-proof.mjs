@@ -1,0 +1,436 @@
+#!/usr/bin/env node
+/**
+ * Deterministic PR visual proof for Birthday Freebie Crawl.
+ *
+ * Starts the production Next.js server, verifies Human + Agent surfaces with
+ * Playwright, writes PNGs under .prove-it/, and exits non-zero on failure.
+ *
+ * Runtime: Node + Playwright (Chromium). No native image libraries.
+ */
+
+import { spawn } from "node:child_process";
+import { mkdir, readFile, writeFile, access } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT_DIR = path.join(ROOT, ".prove-it");
+const ARTIFACTS_DIR = path.join(OUT_DIR, "artifacts");
+const PORT = Number(process.env.PR_PROOF_PORT || process.env.PORT || 3000);
+const HOST = "127.0.0.1";
+const ORIGIN = `http://${HOST}:${PORT}`;
+const HEALTH_TIMEOUT_MS = 60_000;
+const MOBILE = { width: 390, height: 844 };
+const DESKTOP = { width: 1280, height: 800 };
+
+const failures = [];
+const pageErrors = [];
+
+function fail(message) {
+  failures.push(message);
+  console.error(`FAIL  ${message}`);
+}
+
+function pass(message) {
+  console.log(`PASS  ${message}`);
+}
+
+function pngMagicOk(buffer) {
+  return (
+    buffer.length >= 24 &&
+    buffer.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
+  );
+}
+
+async function assertPng(filePath, label) {
+  const buffer = await readFile(filePath);
+  if (!pngMagicOk(buffer) || buffer.length < 1024) {
+    fail(`${label} is missing or not a valid PNG (${filePath}, ${buffer.length} bytes)`);
+    return;
+  }
+  pass(`${label} wrote ${buffer.length} bytes`);
+}
+
+async function waitForHealth() {
+  const deadline = Date.now() + HEALTH_TIMEOUT_MS;
+  let lastError = "no response";
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${ORIGIN}/api/health`, {
+        headers: { accept: "application/json" },
+      });
+      const body = await response.json();
+      if (response.status === 200 && body && body.status === "healthy") {
+        return body;
+      }
+      lastError = `HTTP ${response.status} ${JSON.stringify(body)}`;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : String(error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`/api/health did not become healthy: ${lastError}`);
+}
+
+async function fetchJson(urlPath) {
+  const response = await fetch(`${ORIGIN}${urlPath}`, {
+    headers: { accept: "application/json" },
+  });
+  const text = await response.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return { status: response.status, json, text };
+}
+
+async function fetchText(urlPath) {
+  const response = await fetch(`${ORIGIN}${urlPath}`);
+  const text = await response.text();
+  return { status: response.status, text };
+}
+
+function attachErrorCollectors(page, label) {
+  page.on("pageerror", (error) => {
+    pageErrors.push(`${label} pageerror: ${error.message}`);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") {
+      pageErrors.push(`${label} console.error: ${msg.text()}`);
+    }
+  });
+}
+
+async function assertNoHorizontalOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    bodyScrollWidth: document.body.scrollWidth,
+  }));
+  if (metrics.scrollWidth > metrics.innerWidth || metrics.bodyScrollWidth > metrics.innerWidth) {
+    fail(
+      `${label} horizontal overflow: scrollWidth=${metrics.scrollWidth} body=${metrics.bodyScrollWidth} innerWidth=${metrics.innerWidth}`,
+    );
+    return metrics;
+  }
+  pass(
+    `${label} no horizontal overflow (scrollWidth ${metrics.scrollWidth} <= innerWidth ${metrics.innerWidth})`,
+  );
+  return metrics;
+}
+
+async function screenshot(page, filename) {
+  const dest = path.join(ARTIFACTS_DIR, filename);
+  await page.screenshot({ path: dest, fullPage: false });
+  return dest;
+}
+
+function startProductionServer() {
+  const nextBin = path.join(ROOT, "node_modules", ".bin", "next");
+  const child = spawn(nextBin, ["start", "-H", HOST, "-p", String(PORT)], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      PORT: String(PORT),
+      HOSTNAME: HOST,
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: true,
+  });
+
+  child.stdout.on("data", (chunk) => {
+    process.stdout.write(`[next] ${chunk}`);
+  });
+  child.stderr.on("data", (chunk) => {
+    process.stderr.write(`[next] ${chunk}`);
+  });
+
+  return child;
+}
+
+async function stopProductionServer(child) {
+  if (!child || child.exitCode !== null) return;
+  const pid = child.pid;
+  if (!pid) return;
+  try {
+    process.kill(-pid, "SIGTERM");
+  } catch {
+    try {
+      child.kill("SIGTERM");
+    } catch {
+      // already gone
+    }
+  }
+  await new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch {
+        // ignore
+      }
+      resolve();
+    }, 4000);
+    child.once("exit", () => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function renderComposite(browser, summary) {
+  const mobilePng = await readFile(path.join(ARTIFACTS_DIR, "human-mobile.png"));
+  const desktopPng = await readFile(path.join(ARTIFACTS_DIR, "human-desktop.png"));
+  const agentPng = await readFile(path.join(ARTIFACTS_DIR, "agent-view.png"));
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PR visual proof</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #f4f1ea; color: #1d1815; font-family: ui-sans-serif, system-ui, sans-serif; }
+      .wrap { padding: 28px 32px 36px; width: 1680px; }
+      h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.03em; }
+      .sub { margin: 0 0 18px; color: #635850; font-size: 14px; }
+      .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+      .badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid #dfd8ce; background: #fff; }
+      .badge.ok { background: #e5f0ea; color: #1f5a3e; border-color: #b7d4c4; }
+      .badge.bad { background: #fde8e8; color: #b91c1c; border-color: #f0b4b4; }
+      .grid { display: grid; grid-template-columns: 390px 1fr 390px; gap: 18px; align-items: start; }
+      figure { margin: 0; background: #fff; border: 1px solid #dfd8ce; border-radius: 16px; overflow: hidden; }
+      figcaption { padding: 10px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #635850; border-bottom: 1px solid #dfd8ce; }
+      img { display: block; width: 100%; height: auto; background: #f6f3ee; }
+      .desktop img { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Birthday Freebie Crawl · PR visual proof</h1>
+      <p class="sub">Human mobile 390×844 · Human desktop 1280×800 · Agent view · live agent endpoints</p>
+      <div class="badges">
+        <span class="badge ${summary.healthOk ? "ok" : "bad"}">GET /api/health · ${escapeHtml(summary.healthLabel)}</span>
+        <span class="badge ${summary.skillOk ? "ok" : "bad"}">GET /SKILL.md · ${escapeHtml(summary.skillLabel)}</span>
+        <span class="badge ${summary.overflowOk ? "ok" : "bad"}">Human 390px overflow · ${escapeHtml(summary.overflowLabel)}</span>
+      </div>
+      <div class="grid">
+        <figure>
+          <figcaption>Human mobile · 390×844</figcaption>
+          <img alt="Human mobile" src="data:image/png;base64,${mobilePng.toString("base64")}" />
+        </figure>
+        <figure class="desktop">
+          <figcaption>Human desktop · 1280×800</figcaption>
+          <img alt="Human desktop" src="data:image/png;base64,${desktopPng.toString("base64")}" />
+        </figure>
+        <figure>
+          <figcaption>Agent view · 390×844</figcaption>
+          <img alt="Agent view" src="data:image/png;base64,${agentPng.toString("base64")}" />
+        </figure>
+      </div>
+    </div>
+  </body>
+</html>`;
+
+  const page = await browser.newPage({
+    viewport: { width: 1680, height: 1200 },
+    deviceScaleFactor: 2,
+  });
+  await page.setContent(html, { waitUntil: "load" });
+  await page.locator(".wrap").screenshot({
+    path: path.join(OUT_DIR, "visual-proof.png"),
+  });
+  await page.close();
+}
+
+async function proveHumanMobile(browser) {
+  const context = await browser.newContext({
+    viewport: MOBILE,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  attachErrorCollectors(page, "human-mobile");
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Birthday Crawl" }).waitFor();
+  await page.getByRole("button", { name: "Human" }).waitFor();
+
+  const overflow = await assertNoHorizontalOverflow(page, "Human mobile 390px");
+  await screenshot(page, "human-mobile.png");
+
+  const dock = page.locator(".dock");
+  await dock.waitFor({ state: "visible" });
+  await dock.screenshot({ path: path.join(ARTIFACTS_DIR, "human-mobile-dock.png") });
+  pass("Human mobile bottom dock closeup captured");
+
+  const expand = page.getByRole("button", { name: /Show details for / }).first();
+  await expand.click();
+  await page.locator(".expand").first().waitFor({ state: "visible" });
+  pass("Human mobile brand row expanded");
+
+  const stop = page.getByRole("checkbox").first();
+  await stop.click();
+  const checked = await stop.getAttribute("aria-checked");
+  if (checked !== "true") {
+    fail(`Human mobile stop toggle did not check the row (aria-checked=${checked})`);
+  } else {
+    pass("Human mobile stop toggled on");
+  }
+  await page.getByText(/Route · 1 stop/).waitFor();
+
+  await assertNoHorizontalOverflow(page, "Human mobile 390px after interactions");
+  await context.close();
+  return overflow;
+}
+
+async function proveHumanDesktop(browser) {
+  const context = await browser.newContext({
+    viewport: DESKTOP,
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  attachErrorCollectors(page, "human-desktop");
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Birthday Crawl" }).waitFor();
+  await screenshot(page, "human-desktop.png");
+  pass("Human desktop home view captured");
+  await context.close();
+}
+
+async function proveAgentView(browser) {
+  const context = await browser.newContext({
+    viewport: MOBILE,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  attachErrorCollectors(page, "agent-view");
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Agent", exact: true }).click();
+  await page.getByRole("heading", { name: /Hand this to Grok Bot/ }).waitFor();
+  await page.getByText("GET /SKILL.md").waitFor();
+  await page.getByText("GET /api/health").waitFor();
+  await assertNoHorizontalOverflow(page, "Agent view 390px");
+  await screenshot(page, "agent-view.png");
+  pass("Agent view captured");
+  await context.close();
+}
+
+async function main() {
+  await mkdir(ARTIFACTS_DIR, { recursive: true });
+
+  try {
+    await access(path.join(ROOT, ".next", "BUILD_ID"));
+  } catch {
+    console.error("Production build missing. Run `npm run build` before `node scripts/pr-proof.mjs`.");
+    process.exit(1);
+  }
+
+  const server = startProductionServer();
+  let browser;
+
+  const summary = {
+    healthOk: false,
+    healthLabel: "fail",
+    skillOk: false,
+    skillLabel: "fail",
+    overflowOk: false,
+    overflowLabel: "fail",
+    health: null,
+    skillBytes: 0,
+  };
+
+  try {
+    const health = await waitForHealth();
+    summary.health = health;
+    summary.healthOk = true;
+    summary.healthLabel = `200 ${health.status}`;
+    pass(`GET /api/health 200 status=${health.status}`);
+
+    const healthAgain = await fetchJson("/api/health");
+    if (healthAgain.status !== 200 || healthAgain.json?.status !== "healthy") {
+      fail(`GET /api/health expected 200 healthy JSON, got HTTP ${healthAgain.status} ${healthAgain.text}`);
+      summary.healthOk = false;
+      summary.healthLabel = `HTTP ${healthAgain.status}`;
+    }
+
+    const skill = await fetchText("/SKILL.md");
+    summary.skillBytes = skill.text.trim().length;
+    if (skill.status !== 200 || summary.skillBytes === 0) {
+      fail(`GET /SKILL.md expected 200 non-empty, got HTTP ${skill.status} (${summary.skillBytes} bytes)`);
+      summary.skillLabel = `HTTP ${skill.status}`;
+    } else {
+      summary.skillOk = true;
+      summary.skillLabel = `200 · ${summary.skillBytes} bytes`;
+      pass(`GET /SKILL.md 200 (${summary.skillBytes} bytes)`);
+    }
+
+    browser = await chromium.launch({ headless: true });
+    const overflow = await proveHumanMobile(browser);
+    summary.overflowOk = overflow.scrollWidth <= overflow.innerWidth;
+    summary.overflowLabel = summary.overflowOk
+      ? `scrollWidth ${overflow.scrollWidth} <= ${overflow.innerWidth}`
+      : `scrollWidth ${overflow.scrollWidth} > ${overflow.innerWidth}`;
+    await proveHumanDesktop(browser);
+    await proveAgentView(browser);
+
+    if (pageErrors.length > 0) {
+      for (const error of pageErrors) fail(error);
+    } else {
+      pass("No console or page errors");
+    }
+
+    await renderComposite(browser, summary);
+    pass("Composite visual-proof.png rendered");
+
+    await assertPng(path.join(ARTIFACTS_DIR, "human-mobile.png"), "human-mobile.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "human-desktop.png"), "human-desktop.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "agent-view.png"), "agent-view.png");
+    await assertPng(path.join(OUT_DIR, "visual-proof.png"), "visual-proof.png");
+
+    await writeFile(
+      path.join(ARTIFACTS_DIR, "proof-summary.json"),
+      `${JSON.stringify(
+        {
+          origin: ORIGIN,
+          health: summary.health,
+          skillBytes: summary.skillBytes,
+          overflow: summary.overflowLabel,
+          pageErrors,
+          failures,
+          verdict: failures.length === 0 ? "pass" : "fail",
+        },
+        null,
+        2,
+      )}\n`,
+    );
+  } catch (error) {
+    fail(error instanceof Error ? error.stack || error.message : String(error));
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+    await stopProductionServer(server);
+  }
+
+  if (failures.length > 0) {
+    console.error(`\nPR proof failed (${failures.length}):`);
+    for (const item of failures) console.error(`- ${item}`);
+    process.exit(1);
+  }
+
+  console.log("\nPR proof passed. Artifacts in .prove-it/");
+}
+
+await main();
