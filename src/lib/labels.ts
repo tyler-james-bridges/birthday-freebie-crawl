@@ -48,6 +48,9 @@ export function stampTone(
 }
 
 export function localityLine(locality: "LOCAL" | "NATIONAL", local?: string): string {
+  if (locality === "LOCAL" && local && /\bgilbert\b/i.test(local)) {
+    return `Gilbert local bonus · ${local}`;
+  }
   const scope = locality === "LOCAL" ? "Local" : "National";
   return local ? `${scope} · ${local}` : scope;
 }

@@ -80,7 +80,17 @@ export function BrandRow({
         >
           <span className="brand">{brand.name}</span>
           <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
-          <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">›</span>
+          <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M6 3.25 10.75 8 6 12.75"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
           <span className="offer">{brand.offer}</span>
           <span className="guidance">{brand.guidance}</span>
           {!brand.isMember && brand.welcomeOffer ? (
@@ -91,8 +101,22 @@ export function BrandRow({
       </div>
       {brand.signupUrl && !brand.isMember && (brand.bucket === "join" || brand.welcomeOffer || expanded) ? (
         <a className="signup-link" href={brand.signupUrl} target="_blank" rel="noreferrer">
-          Get {brand.name} app <span aria-hidden="true">↗</span>
+          Get {brand.name} app
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 8.5 8.5 3.5M4.6 3.5h3.9v3.9"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </a>
+      ) : null}
+      {!expanded && !brand.isMember && (brand.bucket === "join" || Boolean(brand.welcomeOffer)) ? (
+        <button type="button" className="have-app" onClick={onToggleMembership}>
+          I have this app
+        </button>
       ) : null}
       {expanded ? (
         <div className="expand">

@@ -26,7 +26,7 @@ describe("plain-English labels", () => {
   });
 
   it("formats locality and selected-stop copy", () => {
-    expect(localityLine("LOCAL", "Gilbert, AZ")).toBe("Local · Gilbert, AZ");
+    expect(localityLine("LOCAL", "Gilbert, AZ")).toBe("Gilbert local bonus · Gilbert, AZ");
     expect(localityLine("NATIONAL")).toBe("National");
     expect(stopsLabel(0)).toBe("0 stops");
     expect(stopsLabel(1)).toBe("1 stop selected");

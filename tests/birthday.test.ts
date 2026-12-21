@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  birthdayFromIsoDay,
   daysUntilBirthday,
   formatCountdown,
   parseBirthdayParam,
@@ -30,6 +31,11 @@ describe("daysUntilBirthday", () => {
   it("parses MM-DD birthday params", () => {
     expect(parseBirthdayParam("12-21")).toEqual({ month: 12, day: 21 });
     expect(parseBirthdayParam("13-01")).toBeNull();
+  });
+
+  it("reads a calendar day from an ISO date", () => {
+    expect(birthdayFromIsoDay("2026-12-21")).toEqual({ month: 12, day: 21 });
+    expect(birthdayFromIsoDay("2026-03-04")).toEqual({ month: 3, day: 4 });
   });
 });
 

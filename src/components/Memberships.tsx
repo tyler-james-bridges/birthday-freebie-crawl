@@ -79,7 +79,7 @@ export function Memberships({
       onClose={onClose}
     >
       <header>
-        <h2 id="members-title">Apps I already have</h2>
+        <h2 id="members-title">My apps</h2>
         <p id="members-help">Pick the restaurant rewards apps you already have. You’ll choose route stops separately.</p>
       </header>
       <div className="programs">

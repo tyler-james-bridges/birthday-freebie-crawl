@@ -34,8 +34,9 @@ export function crawlQueryFromSearch(search: string): CrawlQueryInput {
 export function hydrateCrawlQuery(
   query: CrawlQueryInput,
   savedMembers: readonly string[] = [],
+  fallbackBirthday: BirthdayInput = DEFAULT_BIRTHDAY,
 ): HydratedCrawlQuery {
-  const birthday = parseBirthdayParam(firstQueryValue(query.birthday)) ?? DEFAULT_BIRTHDAY;
+  const birthday = parseBirthdayParam(firstQueryValue(query.birthday)) ?? fallbackBirthday;
   const city = normalizeCity(firstQueryValue(query.city) ?? "") || DEFAULT_CITY;
   const members = firstQueryValue(query.members);
   const queryMemberIds = members

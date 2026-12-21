@@ -43,11 +43,28 @@ function pngMagicOk(buffer) {
   );
 }
 
-async function assertPng(filePath, label) {
+function pngSize(buffer) {
+  if (!pngMagicOk(buffer) || buffer.length < 24) return null;
+  return {
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20),
+  };
+}
+
+async function assertPng(filePath, label, expectedSize) {
   const buffer = await readFile(filePath);
   if (!pngMagicOk(buffer) || buffer.length < 1024) {
     fail(`${label} is missing or not a valid PNG (${filePath}, ${buffer.length} bytes)`);
     return;
+  }
+  if (expectedSize) {
+    const size = pngSize(buffer);
+    if (!size || size.width !== expectedSize.width || size.height !== expectedSize.height) {
+      fail(
+        `${label} expected ${expectedSize.width}×${expectedSize.height}, got ${size ? `${size.width}×${size.height}` : "unreadable"}`,
+      );
+      return;
+    }
   }
   pass(`${label} wrote ${buffer.length} bytes`);
 }
@@ -304,10 +321,18 @@ async function proveHumanMobile(browser) {
   await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Birthday Crawl" }).waitFor();
   await page.getByRole("button", { name: "Human" }).waitFor();
+  await page.getByText("Real birthday freebies for your date and city").waitFor();
+  if (await page.getByText("Hand to Agent").count()) {
+    fail("Human view still shows the Hand to Agent bar");
+  } else {
+    pass("Human view has no Hand to Agent bar");
+  }
+  await page.getByRole("button", { name: "Pick your apps" }).waitFor();
 
   const overflow = await assertNoHorizontalOverflow(page, "Human mobile 390px");
   await assertFilterTabsFit(page, "Human mobile 390px");
   await screenshot(page, "human-mobile.png");
+  await screenshot(page, "human-mobile-default.png");
 
   const dock = page.locator(".dock");
   await dock.waitFor({ state: "visible" });
@@ -373,7 +398,7 @@ async function proveMemberships(browser) {
   const tomorrow = row.getByText(/^tomorrow$/i);
   const add = row.getByRole("checkbox", { name: "Add Dutch Bros" });
   const memberships = page.locator(".chip-apps");
-  const dialog = page.getByRole("dialog", { name: "Apps I already have" });
+  const dialog = page.getByRole("dialog", { name: "My apps" });
   const done = dialog.getByRole("button", { name: "Done" });
   const receipt = page.getByRole("link", { name: "Receipt" });
   if (!(await tomorrow.isVisible())) {
@@ -433,6 +458,85 @@ async function proveHumanDesktop(browser) {
   await screenshot(page, "human-desktop.png");
   pass("Human desktop home view captured");
   await context.close();
+}
+
+async function proveFirstVisitStates(browser) {
+  const context = await browser.newContext({
+    viewport: MOBILE,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  attachErrorCollectors(page, "first-visit");
+  page.setDefaultTimeout(8000);
+  await page.clock.setFixedTime(new Date("2026-12-21T12:00:00-07:00"));
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Birthday Crawl" }).waitFor();
+  await page.getByText("Real birthday freebies for your date and city").waitFor();
+  await page.getByRole("button", { name: "Pick your apps" }).waitFor();
+  if (await page.getByText("/SKILL.md").count()) {
+    fail("Human first visit still exposes /SKILL.md jargon");
+  }
+  await assertNoHorizontalOverflow(page, "Human mobile default first visit");
+  await screenshot(page, "human-mobile-default.png");
+  pass("human-mobile-default.png captured");
+
+  await page.getByRole("button", { name: "Pick your apps" }).click();
+  const dialog = page.getByRole("dialog", { name: "My apps" });
+  await dialog.waitFor();
+  const toggles = dialog.locator(".programs label");
+  const toggleCount = await toggles.count();
+  if (toggleCount < 16) {
+    fail(`My apps picker showed ${toggleCount} chains, expected at least 16`);
+  } else {
+    pass(`My apps picker showed ${toggleCount} chains`);
+  }
+  await assertNoHorizontalOverflow(page, "Human mobile My apps picker");
+  await screenshot(page, "human-mobile-my-apps.png");
+  pass("human-mobile-my-apps.png captured");
+
+  for (const name of ["Starbucks", "Chick-fil-A", "Dutch Bros", "Sephora", "Panera Bread"]) {
+    await dialog.getByRole("checkbox", { name, exact: true }).check();
+  }
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Pick your apps" }).waitFor({ state: "hidden" });
+  pass("Pick your apps nudge hid after selecting apps");
+
+  await page.getByRole("button", { name: /^Sign up [0-9]+$/ }).click();
+  const signupRow = page.locator(".row").filter({ hasText: "Culver's" });
+  await signupRow.locator(".row-main").click();
+  await page.waitForTimeout(200);
+  const signupCue = signupRow.getByText("Web signup · agent can enroll");
+  await signupCue.waitFor();
+  await signupCue.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await signupRow.getByRole("button", { name: "I have this app" }).waitFor();
+  await assertNoHorizontalOverflow(page, "Human mobile expanded Sign up row");
+  await screenshot(page, "human-mobile-expanded.png");
+  pass("human-mobile-expanded.png captured");
+
+  await signupRow.getByRole("button", { name: "I have this app" }).click();
+  await page.getByRole("heading", { name: "Apps you already have" }).waitFor();
+  await page.locator(".row").filter({ hasText: "Culver's" }).getByRole("checkbox", { name: "Add Culver's" }).waitFor();
+  pass("I have this app moved Culver's into the active crawl");
+
+  await context.close();
+}
+
+async function proveReceiptArtifact() {
+  const receiptUrl =
+    `${ORIGIN}/api/receipt?birthday=12-21&city=Gilbert%2C%20AZ` +
+    `&stops=joes-farm-grill,starbucks,chick-fil-a,dutch-bros,sephora` +
+    `&members=starbucks,chick-fil-a,dutch-bros,sephora`;
+  const response = await fetch(receiptUrl);
+  const buffer = Buffer.from(await response.arrayBuffer());
+  const dest = path.join(ARTIFACTS_DIR, "receipt-5-stops.png");
+  await writeFile(dest, buffer);
+  if (response.status !== 200 || !String(response.headers.get("content-type") || "").includes("image/png")) {
+    fail(`GET /api/receipt 5-stop PNG expected 200 image/png, got HTTP ${response.status}`);
+    return;
+  }
+  await assertPng(dest, "receipt-5-stops.png", { width: 1080, height: 1350 });
 }
 
 async function proveAgentView(browser) {
@@ -513,6 +617,8 @@ async function main() {
     await proveHumanDesktop(browser);
     await proveAgentView(browser);
     await proveMemberships(browser);
+    await proveFirstVisitStates(browser);
+    await proveReceiptArtifact();
 
     if (pageErrors.length > 0) {
       for (const error of pageErrors) fail(error);
@@ -526,6 +632,13 @@ async function main() {
     await assertPng(path.join(ARTIFACTS_DIR, "human-mobile.png"), "human-mobile.png");
     await assertPng(path.join(ARTIFACTS_DIR, "human-desktop.png"), "human-desktop.png");
     await assertPng(path.join(ARTIFACTS_DIR, "agent-view.png"), "agent-view.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "human-mobile-default.png"), "human-mobile-default.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "human-mobile-my-apps.png"), "human-mobile-my-apps.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "human-mobile-expanded.png"), "human-mobile-expanded.png");
+    await assertPng(path.join(ARTIFACTS_DIR, "receipt-5-stops.png"), "receipt-5-stops.png", {
+      width: 1080,
+      height: 1350,
+    });
     await assertPng(path.join(OUT_DIR, "visual-proof.png"), "visual-proof.png");
 
     await writeFile(
