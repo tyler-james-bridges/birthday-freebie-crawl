@@ -9,7 +9,8 @@ const LLMS = `# Birthday Freebie Crawl
 - Receipt PNG: /api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2
 - Calendar reminder: /api/ics?birthday=MM-DD&city=CITY
 
-Read /SKILL.md before planning a crawl. Quote registry rules verbatim. Do not invent offers.
+Append &members=id1,id2 for known memberships on the crawl, receipt and calendar endpoints. Only include checked memberships on the receipt.
+Read /SKILL.md before planning a crawl. Registry rules are summaries. Distinguish welcome offers from birthday rewards and new enrollment deadlines from redemption dates.
 `;
 
 export async function GET(): Promise<Response> {
