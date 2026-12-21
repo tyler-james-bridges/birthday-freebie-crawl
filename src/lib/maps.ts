@@ -1,5 +1,7 @@
 export const MOBILE_STOP_CAP = 5;
 
+// Google Maps mobile directions allow one start, three stops along the way, and one end.
+
 export interface MapsStop {
   name: string;
   query: string;
@@ -24,7 +26,7 @@ export function buildMapsRoute(
   const capped = Number.isFinite(cap) && stops.length > cap;
   const usedStops = capped ? stops.slice(0, cap) : stops;
   const note = capped
-    ? `Google Maps mobile URLs cap at ${cap} stops (origin + 3 waypoints + destination). Showing the first ${cap}.`
+    ? `Google Maps mobile URLs cap at ${cap} stops. This route uses the first ${cap}.`
     : null;
 
   if (usedStops.length === 0) {

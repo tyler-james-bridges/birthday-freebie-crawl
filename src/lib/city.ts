@@ -11,17 +11,10 @@ export function isArizonaArea(city: string): boolean {
   return ARIZONA_HINTS.test(normalizeCity(city));
 }
 
-export function isGilbertArea(city: string): boolean {
-  return /\bgilbert\b/i.test(normalizeCity(city));
-}
-
 export function brandVisibleInCity(brand: Brand, city: string): boolean {
   if (!brand.local) return true;
   const local = brand.local.toLowerCase();
-  if (local.includes("gilbert")) {
-    return isArizonaArea(city);
-  }
-  if (local.includes("arizona") || local === "az") {
+  if (local.includes("gilbert") || local.includes("arizona") || local === "az") {
     return isArizonaArea(city);
   }
   return normalizeCity(city).toLowerCase().includes(local);

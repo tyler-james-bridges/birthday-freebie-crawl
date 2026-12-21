@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  countdownPill,
-  displayCountdown,
   displayStamp,
   isSelectableStop,
   localityLine,
   signupSurfaceCue,
   stampTone,
-  stopsLabel,
 } from "@/lib/labels";
 
 describe("plain-English labels", () => {
@@ -25,23 +22,14 @@ describe("plain-English labels", () => {
     expect(displayStamp("NO PERK FOUND")).toBe("NO PERK");
   });
 
-  it("formats locality and selected-stop copy", () => {
-    expect(localityLine("LOCAL", "Gilbert, AZ")).toBe("Gilbert local bonus · Gilbert, AZ");
+  it("formats locality copy", () => {
+    expect(localityLine("LOCAL", "Gilbert, AZ")).toBe("Local · Gilbert, AZ");
     expect(localityLine("NATIONAL")).toBe("National");
-    expect(stopsLabel(0)).toBe("0 stops");
-    expect(stopsLabel(1)).toBe("1 stop selected");
-    expect(stopsLabel(3)).toBe("3 stops selected");
   });
 
-  it("formats the countdown chip", () => {
-    expect(displayCountdown(0)).toBe("TODAY");
-    expect(displayCountdown(1)).toBe("TOMORROW · 1 DAY");
-    expect(displayCountdown(12)).toBe("IN 12 DAYS");
-  });
-
-  it("labels web and app-only signup surfaces", () => {
-    expect(signupSurfaceCue("web")).toBe("Web signup · agent can enroll");
-    expect(signupSurfaceCue("app-only")).toBe("App only · install on phone");
+  it("labels web and app-only signup", () => {
+    expect(signupSurfaceCue("web")).toBe("Web signup. Your agent can enroll you.");
+    expect(signupSurfaceCue("app-only")).toBe("App only. Install the app on your phone.");
     expect(signupSurfaceCue("walk-in")).toBeNull();
   });
 
@@ -52,11 +40,5 @@ describe("plain-English labels", () => {
     expect(isSelectableStop("check")).toBe(false);
     expect(isSelectableStop("missed")).toBe(false);
     expect(isSelectableStop("notActuallyFree")).toBe(false);
-  });
-
-  it("formats the native countdown pill", () => {
-    expect(countdownPill(1, 12, 21)).toBe("Tomorrow · Dec 21");
-    expect(countdownPill(0, 12, 21)).toBe("Today · Dec 21");
-    expect(countdownPill(12, 3, 4)).toBe("In 12 days · Mar 4");
   });
 });

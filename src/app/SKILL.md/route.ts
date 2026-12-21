@@ -5,7 +5,7 @@ description: Plan a verified birthday freebie crawl from Birthday Freebie Crawl.
 
 # Birthday Freebie Crawl
 
-Use this skill to plan a birthday freebie crawl from the dated registry. Do not invent dollar amounts, quotes, or URLs.
+Use this skill to plan a birthday freebie crawl from the registry. Do not invent dollar amounts, quotes, or URLs.
 
 ## When to use
 
@@ -44,28 +44,28 @@ The crawl response has these fields.
 - \`join\`: restaurant signup is open. Use \`signupUrl\` and explain when the birthday reward may arrive
 - \`check\`: birthday signup timing is unclear. Show any separate \`welcomeOffer\` with its purchase conditions
 - \`missed\`: advance signup closed for a new signup. This says nothing about a reward for someone who already has the app
-- \`notActuallyFree\`: chains people still drive to that removed or gated their birthday freebie
+- \`notActuallyFree\`: chains people still visit after the freebie was removed or gated
 - \`bsList\`: backwards-compatible alias of \`notActuallyFree\` (registry stamp remains \`BS\`)
 - \`mapsUrl\` and \`mapsUrlMobile\` (mobile routes cap at 5 stops)
 - \`icsUrl\`
-- \`enrollableWebBrands\`: unchecked brands with \`signupSurface: "web"\` and a \`signupUrl\`, open or upcoming cutoffs first
-- each brand’s rule summary in \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, \`signupCutoffLabel\`, and \`signupSurface\` (\`web\`, \`app-only\`, or \`walk-in\`)
+- \`enrollableWebBrands\`: unchecked brands with \`signupSurface: "web"\` and a \`signupUrl\`. Open or upcoming cutoffs come first
+- each brand's rule summary in \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, \`signupCutoffLabel\`, and \`signupSurface\` (\`web\`, \`app-only\`, or \`walk-in\`)
 
-## Auto-Enroll Playbook
+## Auto-enroll playbook
 
 Use this when the visitor wants their own agent to enroll them in web-eligible restaurant rewards programs before a birthday.
 
-1. Call \`GET /api/crawl?birthday=MM-DD&city=...&members=...\` with the visitor’s actual app IDs. Filter to unchecked brands with \`signupSurface: "web"\` (or use \`enrollableWebBrands\`). Prioritize open or upcoming signup cutoffs.
+1. Call \`GET /api/crawl?birthday=MM-DD&city=...&members=...\` with the visitor's actual app IDs. Filter to unchecked brands with \`signupSurface: "web"\` (or use \`enrollableWebBrands\`). Prioritize open or upcoming signup cutoffs.
 2. Confirm the brand list with the user before creating any accounts.
-3. Use the user’s own browser and vault/profile details. Never fabricate personal info. Pause and ask the user for any SMS/2FA code, captcha, or final submit consent.
+3. Use the user's own browser and vault/profile details. Never fabricate personal info. Pause and ask the user for any SMS/2FA code, captcha, or final submit consent.
 4. For \`signupSurface: "app-only"\` brands, do not scrape the App Store. Hand the user the direct \`signupUrl\` and a reminder to install the app on their phone.
-5. Close the loop: once enrolled, return the pre-filled URL \`https://birthday-freebie-crawl.vercel.app/?birthday=MM-DD&city=...&members=<comma-separated-ids>\` so those apps are pre-checked on birthday morning. Include apps the visitor already had plus every brand successfully enrolled.
+5. After enrollment, return the pre-filled URL \`https://birthday-freebie-crawl.vercel.app/?birthday=MM-DD&city=...&members=<comma-separated-ids>\` so those apps are pre-checked on birthday morning. Include apps the visitor already had and every brand you enrolled.
 
 ## How to interpret verdicts
 
 - \`FREE\`: a real no-purchase birthday item, under the listed conditions
 - \`NEEDS $\`: a birthday perk that still requires spend, a prior purchase, or a paid transaction
-- \`BS\`: points multipliers, discontinued freebies, or tier-gated crumbs that are not a real freebie. Tell the user this is **not actually free**.
+- \`BS\`: points multipliers, discontinued freebies, or paid-tier perks. Tell the user this is **not actually free**.
 - \`JOIN\`, \`TOMORROW\`, \`CHECK\`: signup guidance. A welcome offer and a birthday reward can have different dates. Use \`verdict\` for any purchase requirement
 - \`MISSED\`: the advance signup window for this birthday has already closed
 - \`NO PERK FOUND\`: live verification found no birthday perk on that page
@@ -82,13 +82,13 @@ If the user names a local spot that is not in the registry:
 
 Invalid \`birthday\` query values return HTTP 400. \`POST /api/verify\` returns HTTP 400 for private, loopback, or otherwise unsafe URLs.
 
-## Deliverable
+## What to return
 
 Give the user:
 
 1. Separate walk-ins, restaurant apps the user already has, new signups, unconfirmed timing, advance signup and restricted offers.
 2. Give the conditions and source link for each stop.
-3. Use the visitor’s selected route if supplied. Otherwise the default Maps link includes only walk-ins.
+3. Use the visitor's selected route if supplied. Otherwise the default Maps link includes only walk-ins.
 4. Share the \`.ics\` reminder link for programs that still require enrollment.
 5. Flag ID checks, purchase requirements, delayed rewards and limited stock.
 

@@ -156,7 +156,3 @@ export async function scrapeBirthdayPerk(
 
   throw new Error(scrubErrorMessage(lastError));
 }
-
-export function firecrawlConfigured(): boolean {
-  return Boolean(process.env.FIRECRAWL_API_KEY?.trim());
-}

@@ -38,10 +38,6 @@ export function useMemberships() {
   return { ids, temporary, save };
 }
 
-export function mergedMemberships(saved: readonly string[], queryMemberIds: readonly string[]): string[] {
-  return mergeMemberships(saved, queryMemberIds);
-}
-
 export function Memberships({
   memberIds,
   temporary,
@@ -80,7 +76,7 @@ export function Memberships({
     >
       <header>
         <h2 id="members-title">My apps</h2>
-        <p id="members-help">Pick the restaurant rewards apps you already have. You’ll choose route stops separately.</p>
+        <p id="members-help">Pick the restaurant rewards apps you already have. You choose route stops separately.</p>
       </header>
       <div className="programs">
         {programs.map(({ id, name }) => (

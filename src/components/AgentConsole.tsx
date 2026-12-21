@@ -47,7 +47,7 @@ export function AgentConsole({
     {
       id: "health",
       label: "GET /api/health",
-      description: "Service health JSON for uptime and qai checks.",
+      description: "Service status and the number of brands in the registry.",
       curl: `curl -sS "${liveOrigin}/api/health"`,
     },
     {
@@ -59,7 +59,7 @@ export function AgentConsole({
     {
       id: "llms",
       label: "GET /llms.txt",
-      description: "Short machine-readable index of this site.",
+      description: "Short index of the endpoints on this site.",
       curl: `curl -sS "${liveOrigin}/llms.txt"`,
     },
     {
@@ -192,8 +192,8 @@ export function AgentConsole({
       </section>
 
       <section className="agent-card">
-        <h2>Tool and endpoint reference</h2>
-        <p className="agent-help">Every machine-readable surface, with a 1-tap curl copy.</p>
+        <h2>Endpoints</h2>
+        <p className="agent-help">Each endpoint, with a curl command you can copy.</p>
         {endpoints.map((endpoint) => (
           <div className="endpoint" key={endpoint.id}>
             <div className="endpoint-name">{endpoint.label}</div>
@@ -213,7 +213,7 @@ export function AgentConsole({
       </section>
 
       <section className="agent-card">
-        <h2>POST /api/verify tester</h2>
+        <h2>Check a public URL</h2>
         <p className="agent-help">
           Paste a public restaurant URL. Private hosts and loopback addresses return HTTP 400.
         </p>
@@ -238,7 +238,7 @@ export function AgentConsole({
                 {displayStamp(verifyResult.verdict)}
               </span>
             </div>
-            {verifyResult.quote ? <p className="quote">&ldquo;{verifyResult.quote}&rdquo;</p> : null}
+            {verifyResult.quote ? <p className="quote">&quot;{verifyResult.quote}&quot;</p> : null}
             <p>Signup cutoff: {verifyResult.signupCutoff}</p>
             <p>Claim window: {verifyResult.claimWindow}</p>
             <p>

@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const description =
-  "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.";
+  "Verified birthday freebies, a check for offers that are not actually free, and a crawl plan for agents.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://birthday-freebie-crawl.vercel.app"),

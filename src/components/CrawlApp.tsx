@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
 import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
-import { Memberships, mergedMemberships, persistMergedQueryMemberships, useMemberships } from "@/components/Memberships";
+import { Memberships, persistMergedQueryMemberships, useMemberships } from "@/components/Memberships";
 import { birthdayFromIsoDay, currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
@@ -12,6 +12,7 @@ import { hydrateCrawlQuery, type CrawlQueryInput } from "@/lib/crawl-query";
 import { buildEnrollPrompt } from "@/lib/enroll";
 import { formatBirthdayShort } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
+import { mergeMemberships } from "@/lib/memberships";
 import type { AppMode, ClassifiedBrand } from "@/lib/types";
 
 type FilterTab = "all" | "walkIn" | "member" | "join" | "notActuallyFree";
@@ -57,6 +58,17 @@ function getMobileSnapshot(): boolean {
 
 function getServerMobileSnapshot(): boolean {
   return true;
+}
+
+function activeMemberIds(
+  origin: string,
+  queryActive: boolean,
+  saved: string[],
+  queryIds: readonly string[],
+): string[] {
+  if (!origin) return NO_MEMBERSHIPS;
+  if (!queryActive) return saved;
+  return mergeMemberships(saved, queryIds);
 }
 
 function offerGroup(brand: ClassifiedBrand) {
@@ -202,11 +214,12 @@ export function CrawlApp({
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
   const memberships = useMemberships();
   const [queryMembersActive, setQueryMembersActive] = useState(hydrated.queryMemberIds.length > 0);
-  const memberIds = origin
-    ? queryMembersActive
-      ? mergedMemberships(memberships.ids, hydrated.queryMemberIds)
-      : memberships.ids
-    : NO_MEMBERSHIPS;
+  const memberIds = activeMemberIds(
+    origin,
+    queryMembersActive,
+    memberships.ids,
+    hydrated.queryMemberIds,
+  );
 
   const queryMemberKey = hydrated.queryMemberIds.join(",");
   useEffect(() => {
@@ -331,7 +344,7 @@ export function CrawlApp({
           </div>
         </div>
         <p className="app-sub">
-          Real birthday freebies for your date and city—without app surprises at the register.
+          Real birthday freebies for your date and city. No app-only surprises at the register.
         </p>
       </header>
 

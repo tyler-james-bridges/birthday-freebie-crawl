@@ -49,13 +49,6 @@ export interface BirthdayInput {
   day: number;
 }
 
-export interface CrawlContext {
-  birthday: BirthdayInput;
-  city: string;
-  now?: Date;
-  timeZone?: string;
-}
-
 export interface ClassifiedBrand extends Brand {
   bucket: BucketId;
   stamp: StampVerdict;

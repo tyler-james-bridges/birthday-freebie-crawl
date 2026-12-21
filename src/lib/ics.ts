@@ -51,20 +51,18 @@ export function reminderDateForBirthday(
   now: Date = new Date(),
   timeZone: string = DEFAULT_TIMEZONE,
   leadDays = 30,
-): { reminder: Ymd; birthdayDate: Ymd; rolledToFollowingYear: boolean } {
+): { reminder: Ymd; birthdayDate: Ymd } {
   const today = getZonedYmd(now, timeZone);
   let birthdayDate = nextBirthdayYmd(birthday, today);
   let reminder = addDays(birthdayDate, -leadDays);
-  let rolledToFollowingYear = false;
 
   if (compareYmd(reminder, today) < 0) {
     const dayAfterBirthday = addDays(birthdayDate, 1);
     birthdayDate = nextBirthdayYmd(birthday, dayAfterBirthday);
     reminder = addDays(birthdayDate, -leadDays);
-    rolledToFollowingYear = true;
   }
 
-  return { reminder, birthdayDate, rolledToFollowingYear };
+  return { reminder, birthdayDate };
 }
 
 export function advanceCutoffBrands(brands: Brand[], city: string): Brand[] {
@@ -128,7 +126,7 @@ export function buildBirthdayIcs(options: {
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymdToIcsDate(reminder)}`,
     `DTEND;VALUE=DATE:${ymdToIcsDate(addDays(reminder, 1))}`,
-    `SUMMARY:${escapeIcsText(`Birthday crawl signup reminder — ${formatBirthdayLabel(options.birthday)}`)}`,
+    `SUMMARY:${escapeIcsText(`Birthday crawl signup reminder for ${formatBirthdayLabel(options.birthday)}`)}`,
     `DESCRIPTION:${escapeIcsText(descriptionLines.join("\n"))}`,
     "END:VEVENT",
     "END:VCALENDAR",

@@ -44,7 +44,7 @@ export function VerifyFeedback({ check }: { check: Check }) {
         {displayStamp(result.verdict)}
       </span>
       {result.quote && result.quote !== result.offer ? (
-        <p className="quote">&ldquo;{result.quote}&rdquo;</p>
+        <p className="quote">&quot;{result.quote}&quot;</p>
       ) : null}
     </div>
   );
