@@ -4,9 +4,9 @@ Phone-first field guide for verified birthday freebies. Defaults to Gilbert, AZ.
 
 ## What it does
 
-- Groups offers by walk-in, current member, open signup, unconfirmed timing, advance signup and restricted offers.
-- Saves the program IDs selected in **My memberships** in this browser. Remove individual memberships or use **Clear all**. Route stops are separate and last for the session.
-- Shows eligible signups and separate welcome offers in **Join**. Confirm any reward in the brand’s app or at the store.
+- Groups offers by walk-in, restaurant apps you already have, open signup, unconfirmed timing, advance signup and restricted offers.
+- Saves the program IDs selected in **Apps I already have** in this browser. Remove individual apps or use **Clear all**. Route stops are separate and last for the session.
+- Shows eligible signups and separate welcome offers in **Sign up**. Confirm any reward in the brand’s app or at the store.
 - Shows rule summaries, signup cutoffs, claim windows, and source URLs.
 - Checks any local spot URL through Firecrawl `/scrape` JSON extraction (`POST /api/verify`).
 - Prints a haul receipt PNG, a Google Maps multi-stop route, and an `.ics` reminder at least 30 days in advance.
@@ -40,9 +40,9 @@ npm run verify:registry
 Read https://<origin>/SKILL.md and plan my birthday crawl for 12-21 in Gilbert, AZ.
 ```
 
-Use `/api/crawl?birthday=12-21&city=Gilbert%2C%20AZ&members=starbucks,dutch-bros` to include existing memberships. `member` contains self-reported memberships with potential birthday rewards. `join` means signup is open. `check` means the signup timing is uncertain. `missed` covers only closed enrollment windows. The Join filter also shows programs from `check` with a separate `welcomeOffer`.
+Use `/api/crawl?birthday=12-21&city=Gilbert%2C%20AZ&members=starbucks,dutch-bros` to include restaurant apps the visitor already has. `member` contains those self-reported apps with potential birthday rewards. `join` means signup is open. `check` means the signup timing is uncertain. `missed` covers only closed enrollment windows. The Sign up filter also shows programs from `check` with a separate `welcomeOffer`.
 
-The agent prompt and Agent mode include visible memberships. The calendar request sends relevant memberships to omit them from enrollment reminders. The receipt request sends only checked stops and their membership IDs. Shared links and copied prompts may reveal these choices.
+The agent prompt and Agent mode include the restaurant apps already marked. The calendar request sends those app IDs to omit them from enrollment reminders. The receipt request sends only checked stops and their app IDs. Shared links and copied prompts may reveal these choices.
 
 `/api/crawl` still returns `bsList` for older clients. The same brands are also available as `notActuallyFree`.
 

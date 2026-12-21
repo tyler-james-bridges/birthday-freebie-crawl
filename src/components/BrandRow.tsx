@@ -85,14 +85,14 @@ export function BrandRow({
       </div>
       {brand.signupUrl && !brand.isMember && (brand.bucket === "join" || brand.welcomeOffer || expanded) ? (
         <a className="signup-link" href={brand.signupUrl} target="_blank" rel="noreferrer">
-          Join {brand.name} <span aria-hidden="true">↗</span>
+          Get {brand.name} app <span aria-hidden="true">↗</span>
         </a>
       ) : null}
       {expanded ? (
         <div className="expand">
           {brand.bucket !== "walkIn" ? (
             <button type="button" className="membership-toggle" onClick={onToggleMembership}>
-              {brand.isMember ? "Remove membership" : "I’m a member"}
+              {brand.isMember ? "Remove app" : "I have this app"}
             </button>
           ) : null}
           <p className="quote">{brand.quote}</p>

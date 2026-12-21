@@ -34,16 +34,16 @@ Example:
 GET /api/crawl?birthday=12-21&city=Gilbert%2C%20AZ
 \`\`\`
 
-If the user has named their memberships, append \`&members=starbucks,dutch-bros\` with their actual program IDs to the crawl and calendar calls. On the receipt, include only memberships for the selected stops. Do not infer membership from the date or schedule a stop until the user confirms the reward.
+If the user has named restaurant rewards apps they already have, append \`&members=starbucks,dutch-bros\` with their actual program IDs to the crawl and calendar calls. On the receipt, include only those app IDs for the selected stops. Do not infer an existing rewards app from the date or schedule a stop until the user confirms the reward.
 
 The crawl response has these fields.
 
 - \`daysUntilBirthday\` and \`countdown\` (\`TODAY\`, \`TOMORROW (1 DAY)\`, or \`IN N DAYS\`)
 - \`walkIn\`: claimable on the birthday with ID and no advance signup
-- \`member\`: programs the user marked. Check \`guidance\`, prior purchases and account coupons
-- \`join\`: enrollment is open. Use \`signupUrl\` and explain when the birthday reward may arrive
+- \`member\`: restaurant apps the user already has. Check \`guidance\`, prior purchases and account coupons
+- \`join\`: restaurant signup is open. Use \`signupUrl\` and explain when the birthday reward may arrive
 - \`check\`: birthday signup timing is unclear. Show any separate \`welcomeOffer\` with its purchase conditions
-- \`missed\`: advance signup closed for a new member. This says nothing about an existing member’s reward
+- \`missed\`: advance signup closed for a new signup. This says nothing about a reward for someone who already has the app
 - \`notActuallyFree\`: chains people still drive to that removed or gated their birthday freebie
 - \`bsList\`: backwards-compatible alias of \`notActuallyFree\` (registry stamp remains \`BS\`)
 - \`mapsUrl\` and \`mapsUrlMobile\` (mobile routes cap at 5 stops)
@@ -75,7 +75,7 @@ Invalid \`birthday\` query values return HTTP 400. \`POST /api/verify\` returns 
 
 Give the user:
 
-1. Separate walk-ins, current memberships, new signups, unconfirmed timing, advance signup and restricted offers.
+1. Separate walk-ins, restaurant apps the user already has, new signups, unconfirmed timing, advance signup and restricted offers.
 2. Give the conditions and source link for each stop.
 3. Use the visitor’s selected route if supplied. Otherwise the default Maps link includes only walk-ins.
 4. Share the \`.ics\` reminder link for programs that still require enrollment.

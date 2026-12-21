@@ -140,7 +140,7 @@ export function AgentConsole({
       <section className="agent-card">
         <h2>Hand this to Grok Bot, Claude, or Cursor</h2>
         <p className="agent-help">
-          The prompt includes your birthday, city, selected memberships and checked stops.
+          The prompt includes your birthday, city, restaurant apps you already have, and checked stops.
         </p>
         <pre className="code-dark">{agentPrompt}</pre>
         <div className="copy-row">
