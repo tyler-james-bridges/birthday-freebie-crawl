@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { knownMemberships, programs } from "@/lib/memberships";
+import { knownMemberships, mergeMemberships, programs } from "@/lib/memberships";
 
 const STORAGE_KEY = "birthday-crawl.memberships.v1";
 
@@ -13,21 +13,33 @@ function readMemberships(): string[] {
   }
 }
 
+export function persistMemberships(next: string[]): boolean {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function persistMergedQueryMemberships(queryMemberIds: readonly string[]): boolean {
+  return persistMemberships(mergeMemberships(readMemberships(), queryMemberIds));
+}
+
 export function useMemberships() {
   const [ids, setIds] = useState(readMemberships);
   const [temporary, setTemporary] = useState(false);
 
   function save(next: string[]) {
     setIds(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setTemporary(false);
-    } catch {
-      setTemporary(true);
-    }
+    setTemporary(!persistMemberships(next));
   }
 
   return { ids, temporary, save };
+}
+
+export function mergedMemberships(saved: readonly string[], queryMemberIds: readonly string[]): string[] {
+  return mergeMemberships(saved, queryMemberIds);
 }
 
 export function Memberships({

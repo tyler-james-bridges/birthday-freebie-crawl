@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
 import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
-import { Memberships, useMemberships } from "@/components/Memberships";
-import { DEFAULT_BIRTHDAY, DEFAULT_CITY, currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
+import { Memberships, mergedMemberships, persistMergedQueryMemberships, useMemberships } from "@/components/Memberships";
+import { currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
+import { hydrateCrawlQuery, type CrawlQueryInput } from "@/lib/crawl-query";
+import { buildEnrollPrompt } from "@/lib/enroll";
 import { countdownPill, formatBirthdayShort } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
 import type { AppMode, ClassifiedBrand } from "@/lib/types";
@@ -175,12 +177,19 @@ function CaretIcon() {
   );
 }
 
-export function CrawlApp({ initialDay }: { initialDay: string }) {
+export function CrawlApp({
+  initialDay,
+  initialQuery = {},
+}: {
+  initialDay: string;
+  initialQuery?: CrawlQueryInput;
+}) {
+  const hydrated = hydrateCrawlQuery(initialQuery);
   const today = useSyncExternalStore(subscribeDay, currentDay, () => initialDay);
   const [mode, setMode] = useState<AppMode>("human");
-  const [month, setMonth] = useState(DEFAULT_BIRTHDAY.month);
-  const [day, setDay] = useState(DEFAULT_BIRTHDAY.day);
-  const [city, setCity] = useState(DEFAULT_CITY);
+  const [month, setMonth] = useState(hydrated.birthday.month);
+  const [day, setDay] = useState(hydrated.birthday.day);
+  const [city, setCity] = useState(hydrated.city);
   const [editingCity, setEditingCity] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [tab, setTab] = useState<FilterTab>("all");
@@ -192,7 +201,18 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
   const origin = useSyncExternalStore(subscribeNoop, getOriginSnapshot, getServerOriginSnapshot);
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
   const memberships = useMemberships();
-  const memberIds = origin ? memberships.ids : NO_MEMBERSHIPS;
+  const [queryMembersActive, setQueryMembersActive] = useState(hydrated.queryMemberIds.length > 0);
+  const memberIds = origin
+    ? queryMembersActive
+      ? mergedMemberships(memberships.ids, hydrated.queryMemberIds)
+      : memberships.ids
+    : NO_MEMBERSHIPS;
+
+  const queryMemberKey = hydrated.queryMemberIds.join(",");
+  useEffect(() => {
+    if (!queryMemberKey) return;
+    persistMergedQueryMemberships(queryMemberKey.split(","));
+  }, [queryMemberKey]);
 
   const maxDay = daysInMonth(2024, month);
   const safeDay = Math.min(day, maxDay);
@@ -236,9 +256,17 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
     maps.url && `Use this route for my selected stops: ${maps.url}`,
     maps.note,
   ].filter(Boolean).join("\n");
+  const enrollPrompt = buildEnrollPrompt({
+    origin,
+    birthday: birthdayParam,
+    city: plan.city,
+    memberIds: visibleMembers,
+    enrollable: plan.enrollableWebBrands,
+  });
 
   function updateMemberships(next: string[]) {
     memberships.save(next);
+    setQueryMembersActive(false);
     setChecked((current) => current.filter((id) => !memberIds.includes(id) || next.includes(id)));
   }
 
@@ -481,6 +509,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
           birthdayParam={birthdayParam}
           city={plan.city}
           agentPrompt={agentPrompt}
+          enrollPrompt={enrollPrompt}
           crawlPath={`/api/crawl?${crawl}`}
           receiptPath={receiptPath}
           icsUrl={plan.icsUrl}

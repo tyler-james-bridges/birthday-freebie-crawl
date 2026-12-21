@@ -10,6 +10,7 @@ describe("/api/crawl JSON shape", () => {
     ));
     const plan: Awaited<ReturnType<typeof buildCrawlPlan>> = await response.json();
     expect(plan.member.map(({ id }) => id)).toEqual(["starbucks"]);
+    expect(plan.enrollableWebBrands.some(({ id }) => id === "starbucks")).toBe(false);
     expect(plan.notActuallyFree.find(({ id }) => id === "dunkin")?.isMember).toBe(true);
     expect(plan.mapsUrl).toBeNull();
     expect(new URL(plan.icsUrl).searchParams.get("members")).toBe("starbucks");
@@ -45,7 +46,22 @@ describe("/api/crawl JSON shape", () => {
       expect(typeof brand.quote).toBe("string");
       expect(typeof brand.sourceUrl).toBe("string");
       expect(typeof brand.verifiedAt).toBe("string");
+      expect(["web", "app-only", "walk-in"]).toContain(brand.signupSurface);
     }
+
+    expect(brands.find((brand) => brand.id === "joes-farm-grill")?.signupSurface).toBe("walk-in");
+    expect(brands.find((brand) => brand.id === "dutch-bros")?.signupSurface).toBe("app-only");
+    expect(brands.find((brand) => brand.id === "starbucks")?.signupSurface).toBe("web");
+    expect(brands.find((brand) => brand.id === "chick-fil-a")?.signupSurface).toBe("web");
+    expect(brands.find((brand) => brand.id === "crumbl")?.signupSurface).toBe("web");
+    expect(brands.find((brand) => brand.id === "eegees")?.signupSurface).toBe("web");
+
+    const enrollable = json.enrollableWebBrands as Array<Record<string, unknown>>;
+    expect(Array.isArray(enrollable)).toBe(true);
+    expect(enrollable.every((brand) => brand.signupSurface === "web" && brand.signupUrl)).toBe(true);
+    expect(enrollable.some((brand) => brand.id === "dutch-bros")).toBe(false);
+    expect(enrollable.some((brand) => brand.id === "joes-farm-grill")).toBe(false);
+    expect(enrollable.some((brand) => brand.id === "starbucks")).toBe(true);
 
     const walkIn = json.walkIn as Array<Record<string, unknown>>;
     expect(walkIn.some((brand) => brand.id === "joes-farm-grill")).toBe(true);

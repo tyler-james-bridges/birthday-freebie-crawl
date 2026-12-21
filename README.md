@@ -40,7 +40,7 @@ npm run verify:registry
 Read https://<origin>/SKILL.md and plan my birthday crawl for 12-21 in Gilbert, AZ.
 ```
 
-Use `/api/crawl?birthday=12-21&city=Gilbert%2C%20AZ&members=starbucks,dutch-bros` to include restaurant apps the visitor already has. `member` contains those self-reported apps with potential birthday rewards. `join` means signup is open. `check` means the signup timing is uncertain. `missed` covers only closed enrollment windows. The Sign up filter also shows programs from `check` with a separate `welcomeOffer`.
+Use `/api/crawl?birthday=12-21&city=Gilbert%2C%20AZ&members=starbucks,dutch-bros` to include restaurant apps the visitor already has. `member` contains those self-reported apps with potential birthday rewards. `join` means signup is open. `check` means the signup timing is uncertain. `missed` covers only closed enrollment windows. The Sign up filter also shows programs from `check` with a separate `welcomeOffer`. Each brand includes `signupSurface` (`web`, `app-only`, or `walk-in`). `enrollableWebBrands` lists unchecked web signup programs. Agent mode can copy an auto-enroll prompt; after enrollment, `/?birthday=MM-DD&city=...&members=id1,id2` pre-checks those apps.
 
 The agent prompt and Agent mode include the restaurant apps already marked. The calendar request sends those app IDs to omit them from enrollment reminders. The receipt request sends only checked stops and their app IDs. Shared links and copied prompts may reveal these choices.
 

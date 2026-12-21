@@ -672,6 +672,11 @@ a {
   margin: 0 0 8px;
 }
 
+.signup-surface {
+  color: var(--faint);
+  font-size: 12px;
+}
+
 .signup-link,
 .membership-toggle {
   display: inline-flex;

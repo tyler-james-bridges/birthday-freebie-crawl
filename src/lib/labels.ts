@@ -1,4 +1,4 @@
-import type { BucketId, LiveVerdict, StampVerdict } from "@/lib/types";
+import type { BucketId, LiveVerdict, SignupSurface, StampVerdict } from "@/lib/types";
 
 export function displayStamp(stamp: StampVerdict | LiveVerdict): string {
   switch (stamp) {
@@ -86,6 +86,21 @@ export function countdownPill(daysUntil: number, month: number, day: number): st
 
 export function isSelectableStop(bucket: BucketId): boolean {
   return bucket === "walkIn" || bucket === "member";
+}
+
+export function signupSurfaceCue(surface: SignupSurface): string | null {
+  switch (surface) {
+    case "web":
+      return "Web signup · agent can enroll";
+    case "app-only":
+      return "App only · install on phone";
+    case "walk-in":
+      return null;
+    default: {
+      const exhaustive: never = surface;
+      return exhaustive;
+    }
+  }
 }
 
 export function stopsLabel(count: number): string {
