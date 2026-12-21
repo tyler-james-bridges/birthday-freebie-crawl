@@ -26,7 +26,7 @@ export function BrandRow({
 
   return (
     <div className="row">
-      <div className="row-main">
+      <div className="row-main" onClick={onToggleExpand}>
         {selectable ? (
           <button
             type="button"
@@ -34,7 +34,10 @@ export function BrandRow({
             role="checkbox"
             aria-checked={checked}
             aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
-            onClick={onToggleCheck}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggleCheck();
+            }}
           >
             {checked ? (
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -52,7 +55,7 @@ export function BrandRow({
         ) : (
           <span className={`dot${brand.bucket === "notActuallyFree" ? " bad" : ""}`} aria-hidden="true" />
         )}
-        <div>
+        <div className="row-copy">
           <div className={`brand${selectable ? "" : " muted"}`}>{brand.name}</div>
           <div className="offer">{brand.offer}</div>
           <div className="meta">{localityLine(brand.locality, brand.local)}</div>
@@ -63,7 +66,10 @@ export function BrandRow({
           className="chevron"
           aria-expanded={expanded}
           aria-label={`${expanded ? "Hide" : "Show"} details for ${brand.name}`}
-          onClick={onToggleExpand}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleExpand();
+          }}
         >
           ›
         </button>

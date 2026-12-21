@@ -14,10 +14,24 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+const description =
+  "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://birthday-freebie-crawl.vercel.app"),
   title: "Birthday Freebie Crawl",
-  description:
-    "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.",
+  description,
+  openGraph: {
+    title: "Birthday Freebie Crawl",
+    description,
+    type: "website",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Birthday Freebie Crawl",
+    description,
+  },
 };
 
 export const viewport: Viewport = {

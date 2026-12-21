@@ -345,7 +345,7 @@ export function CrawlApp() {
                 aria-pressed={tab === item.id}
                 onClick={() => setTab(item.id)}
               >
-                {item.label} ({tabCounts[item.id]})
+                {item.label} {tabCounts[item.id]}
               </button>
             ))}
           </div>

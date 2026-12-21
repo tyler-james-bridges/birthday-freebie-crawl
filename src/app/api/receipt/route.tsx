@@ -50,8 +50,8 @@ export async function GET(request: Request): Promise<Response> {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F6F3EE",
-          color: "#1D1815",
+          backgroundColor: "#F7F7F5",
+          color: "#161716",
           fontFamily: "IBM Plex Mono",
           padding: "56px 64px",
         }}
@@ -95,7 +95,13 @@ export async function GET(request: Request): Promise<Response> {
                 }}
               >
                 <span>{brand.name.toUpperCase()}</span>
-                <span>{displayStamp(brand.stamp)}</span>
+                <span
+                  style={{
+                    color: displayStamp(brand.stamp) === "FREE" ? "#2B6E4F" : "#161716",
+                  }}
+                >
+                  {displayStamp(brand.stamp)}
+                </span>
               </div>
             ))
           )}
@@ -121,7 +127,7 @@ export async function GET(request: Request): Promise<Response> {
           }}
         >
           <span>TOTAL</span>
-          <span>$0.00 PAID</span>
+          <span style={{ color: "#2B6E4F" }}>$0.00 PAID</span>
         </div>
         <div style={{ display: "flex", marginTop: 24, fontSize: 22, letterSpacing: 4 }}>
           {"- ".repeat(24).trim()}

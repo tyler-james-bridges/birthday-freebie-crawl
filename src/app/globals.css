@@ -268,7 +268,7 @@ a {
 
 .filters {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   margin: 14px -16px 0;
   padding: 0 16px 2px;
   overflow-x: auto;
@@ -281,13 +281,13 @@ a {
 
 .filters button {
   flex: 0 0 auto;
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--mut);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -342,6 +342,12 @@ a {
   border: 0;
   background: transparent;
   text-align: left;
+  cursor: pointer;
+}
+
+.row-copy {
+  min-width: 0;
+  cursor: pointer;
 }
 
 .row-main.static {
