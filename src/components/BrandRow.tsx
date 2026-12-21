@@ -81,11 +81,11 @@ export function BrandRow({
           <span className="brand">{brand.name}</span>
           <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
           <span className={`chevron${expanded ? " open" : ""}`} aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path
-                d="M4.2 2.4 8.1 6 4.2 9.6"
+                d="M6 3.25 10.75 8 6 12.75"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

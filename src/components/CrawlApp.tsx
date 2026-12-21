@@ -10,7 +10,7 @@ import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
 import { hydrateCrawlQuery, type CrawlQueryInput } from "@/lib/crawl-query";
 import { buildEnrollPrompt } from "@/lib/enroll";
-import { countdownPill, formatBirthdayShort } from "@/lib/labels";
+import { formatBirthdayShort } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
 import type { AppMode, ClassifiedBrand } from "@/lib/types";
 
@@ -333,13 +333,12 @@ export function CrawlApp({
         <p className="app-sub">
           Real birthday freebies for your date and city—without app surprises at the register.
         </p>
-        <div className="count-pill">{countdownPill(plan.daysUntilBirthday, month, safeDay)}</div>
       </header>
 
       <div className="chip-row">
         <div className="chip-pills">
-          <label className="chip">
-            <CalendarIcon />
+          <label className={`chip${plan.daysUntilBirthday === 0 ? " is-today" : ""}`}>
+            {plan.daysUntilBirthday === 0 ? <span className="chip-today-dot" aria-hidden="true" /> : <CalendarIcon />}
             <span>{formatBirthdayShort(month, safeDay)}</span>
             <CaretIcon />
             <input
@@ -400,6 +399,12 @@ export function CrawlApp({
           </button>
         </div>
         <span className="summary-pill">
+          {plan.daysUntilBirthday === 0
+            ? "Today"
+            : plan.daysUntilBirthday === 1
+              ? "Tomorrow"
+              : `In ${plan.daysUntilBirthday} days`}
+          {" · "}
           {plan.walkIn.length} walk-in · {visibleMembers.length} {visibleMembers.length === 1 ? "app" : "apps"}
         </span>
       </div>

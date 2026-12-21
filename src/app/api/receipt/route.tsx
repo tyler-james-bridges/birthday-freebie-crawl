@@ -13,10 +13,28 @@ import { displayStamp } from "@/lib/labels";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
+const RECEIPT_HOST = "birthday-freebie-crawl.vercel.app";
 
 async function loadFont(file: string): Promise<ArrayBuffer> {
   const buffer = await readFile(path.join(process.cwd(), "src/fonts", file));
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+}
+
+function ReceiptRule({ marginTop = 22 }: { marginTop?: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        borderTop: "2px dashed #B4B4AC",
+        marginTop,
+      }}
+    />
+  );
+}
+
+function receiptOffer(offer: string): string {
+  return offer.replace(/\s+/g, " ").trim();
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -53,7 +71,7 @@ export async function GET(request: Request): Promise<Response> {
           backgroundColor: "#F7F7F5",
           color: "#161716",
           fontFamily: "IBM Plex Mono",
-          padding: "56px 64px",
+          padding: "52px 64px 44px",
         }}
       >
         <div style={{ display: "flex", justifyContent: "center", fontSize: 28, letterSpacing: 6 }}>
@@ -62,25 +80,21 @@ export async function GET(request: Request): Promise<Response> {
         <div style={{ display: "flex", justifyContent: "center", fontSize: 20, marginTop: 8 }}>
           HAUL RECEIPT
         </div>
-        <div style={{ display: "flex", marginTop: 28, fontSize: 22, letterSpacing: 4 }}>
-          {"- ".repeat(24).trim()}
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 24, fontSize: 24 }}>
+        <ReceiptRule marginTop={24} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 20, fontSize: 24 }}>
           <span>CITY</span>
           <span>{city.toUpperCase()}</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 24 }}>
           <span>BIRTHDAY</span>
           <span>{formatBirthdayLabel(birthday)}</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 24 }}>
           <span>COUNTDOWN</span>
           <span>{plan.countdown}</span>
         </div>
-        <div style={{ display: "flex", marginTop: 24, fontSize: 22, letterSpacing: 4 }}>
-          {"- ".repeat(24).trim()}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 20, flexGrow: 1 }}>
+        <ReceiptRule marginTop={20} />
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 18 }}>
           {selected.length === 0 ? (
             <div style={{ display: "flex", fontSize: 24 }}>NO STOPS CHECKED</div>
           ) : (
@@ -89,48 +103,69 @@ export async function GET(request: Request): Promise<Response> {
                 key={brand.id}
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
-                  fontSize: 22,
-                  marginBottom: 12,
+                  flexDirection: "column",
+                  marginBottom: 16,
                 }}
               >
-                <span>{brand.name.toUpperCase()}</span>
-                <span
+                <div
                   style={{
-                    color: displayStamp(brand.stamp) === "FREE" ? "#2B6E4F" : "#161716",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    fontSize: 22,
                   }}
                 >
-                  {displayStamp(brand.stamp)}
-                </span>
+                  <span>{brand.name.toUpperCase()}</span>
+                  <span
+                    style={{
+                      color: displayStamp(brand.stamp) === "FREE" ? "#2B6E4F" : "#161716",
+                    }}
+                  >
+                    {displayStamp(brand.stamp)}
+                  </span>
+                </div>
+                <div style={{ display: "flex", marginTop: 4, fontSize: 16, color: "#5E605C" }}>
+                  {receiptOffer(brand.offer)}
+                </div>
               </div>
             ))
           )}
         </div>
-        <div style={{ display: "flex", marginTop: 12, fontSize: 22, letterSpacing: 4 }}>
-          {"- ".repeat(24).trim()}
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 20, fontSize: 24 }}>
-          <span>STOPS</span>
-          <span>{String(selected.length)}</span>
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 24 }}>
-          <span>SKIPPED (NOT FREE)</span>
-          <span>{String(skippedNotFree)}</span>
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: 18,
-            fontSize: 32,
-            fontWeight: 700,
-          }}
-        >
-          <span>BEFORE YOU GO</span>
-          <span>{needsPurchase ? "CHECK SPEND RULES" : "CONFIRM OFFERS"}</span>
-        </div>
-        <div style={{ display: "flex", marginTop: 24, fontSize: 22, letterSpacing: 4 }}>
-          {"- ".repeat(24).trim()}
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
+          <ReceiptRule marginTop={8} />
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 18, fontSize: 24 }}>
+            <span>STOPS</span>
+            <span>{String(selected.length)}</span>
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 24 }}>
+            <span>SKIPPED (NOT FREE)</span>
+            <span>{String(skippedNotFree)}</span>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginTop: 16,
+              fontSize: 30,
+              fontWeight: 700,
+            }}
+          >
+            <span>BEFORE YOU GO</span>
+            <span>{needsPurchase ? "CHECK SPEND RULES" : "CONFIRM OFFERS"}</span>
+          </div>
+          <ReceiptRule marginTop={20} />
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              marginTop: 16,
+              fontSize: 16,
+              color: "#5E605C",
+              letterSpacing: 1,
+            }}
+          >
+            {RECEIPT_HOST}
+          </div>
         </div>
       </div>
     ),
