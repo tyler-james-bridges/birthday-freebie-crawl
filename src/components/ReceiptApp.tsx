@@ -215,6 +215,11 @@ export function ReceiptApp() {
     );
   }
 
+  function clearSpotCheck() {
+    setVerifyError(null);
+    setVerifyResult(null);
+  }
+
   async function runVerify() {
     setVerifyBusy(true);
     setVerifyError(null);
@@ -265,7 +270,10 @@ export function ReceiptApp() {
               <select
                 id="birthday-month"
                 value={month}
-                onChange={(event) => setMonth(Number(event.target.value))}
+                onChange={(event) => {
+                  setMonth(Number(event.target.value));
+                  clearSpotCheck();
+                }}
               >
                 {MONTHS.map((label, index) => (
                   <option key={label} value={index + 1}>
@@ -277,7 +285,10 @@ export function ReceiptApp() {
                 id="birthday-day"
                 aria-label="Birthday day"
                 value={safeDay}
-                onChange={(event) => setDay(Number(event.target.value))}
+                onChange={(event) => {
+                  setDay(Number(event.target.value));
+                  clearSpotCheck();
+                }}
               >
                 {Array.from({ length: maxDay }, (_, index) => index + 1).map((value) => (
                   <option key={value} value={value}>
@@ -294,7 +305,10 @@ export function ReceiptApp() {
             <input
               id="city"
               value={city}
-              onChange={(event) => setCity(event.target.value)}
+              onChange={(event) => {
+                setCity(event.target.value);
+                clearSpotCheck();
+              }}
               autoComplete="address-level2"
             />
           </div>

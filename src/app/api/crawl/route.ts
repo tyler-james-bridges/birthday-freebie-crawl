@@ -1,14 +1,16 @@
-import { DEFAULT_BIRTHDAY, parseBirthdayParam } from "@/lib/birthday";
+import { resolveBirthdayQuery } from "@/lib/birthday";
 import { buildCrawlPlan } from "@/lib/crawl";
 import { requestOrigin } from "@/lib/errors";
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const birthday =
-    parseBirthdayParam(url.searchParams.get("birthday")) ?? DEFAULT_BIRTHDAY;
+  const resolved = resolveBirthdayQuery(url.searchParams.get("birthday"));
+  if (!resolved.ok) {
+    return Response.json({ error: resolved.error }, { status: 400 });
+  }
   const city = url.searchParams.get("city") ?? undefined;
   const plan = buildCrawlPlan({
-    birthday,
+    birthday: resolved.birthday,
     city,
     origin: requestOrigin(request),
   });

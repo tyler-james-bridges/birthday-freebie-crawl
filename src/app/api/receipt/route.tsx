@@ -2,10 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
 import {
-  DEFAULT_BIRTHDAY,
   DEFAULT_CITY,
   formatBirthdayLabel,
-  parseBirthdayParam,
+  resolveBirthdayQuery,
 } from "@/lib/birthday";
 import { buildCrawlPlan } from "@/lib/crawl";
 import { normalizeCity } from "@/lib/city";
@@ -20,8 +19,11 @@ async function loadFont(file: string): Promise<ArrayBuffer> {
 
 export async function GET(request: Request): Promise<Response> {
   const url = new URL(request.url);
-  const birthday =
-    parseBirthdayParam(url.searchParams.get("birthday")) ?? DEFAULT_BIRTHDAY;
+  const resolved = resolveBirthdayQuery(url.searchParams.get("birthday"));
+  if (!resolved.ok) {
+    return Response.json({ error: resolved.error }, { status: 400 });
+  }
+  const birthday = resolved.birthday;
   const city = normalizeCity(url.searchParams.get("city") || DEFAULT_CITY) || DEFAULT_CITY;
   const stopIds = (url.searchParams.get("stops") ?? "")
     .split(",")

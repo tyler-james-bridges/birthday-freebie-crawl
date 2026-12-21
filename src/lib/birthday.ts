@@ -3,6 +3,8 @@ import type { BirthdayInput, Ymd } from "@/lib/types";
 export const DEFAULT_TIMEZONE = "America/Phoenix";
 export const DEFAULT_BIRTHDAY: BirthdayInput = { month: 12, day: 21 };
 export const DEFAULT_CITY = "Gilbert, AZ";
+export const INVALID_BIRTHDAY_ERROR =
+  "Invalid birthday format. Expected MM-DD (e.g. 12-21).";
 
 const MONTH_LABELS = [
   "JAN",
@@ -39,6 +41,19 @@ export function parseBirthdayParam(value: string | null | undefined): BirthdayIn
     return isValidBirthday(month, day) ? { month, day } : null;
   }
   return null;
+}
+
+export function resolveBirthdayQuery(
+  value: string | null | undefined,
+): { ok: true; birthday: BirthdayInput } | { ok: false; error: string } {
+  if (value == null || value.trim() === "") {
+    return { ok: true, birthday: DEFAULT_BIRTHDAY };
+  }
+  const birthday = parseBirthdayParam(value);
+  if (!birthday) {
+    return { ok: false, error: INVALID_BIRTHDAY_ERROR };
+  }
+  return { ok: true, birthday };
 }
 
 export function formatBirthdayParam(birthday: BirthdayInput): string {
