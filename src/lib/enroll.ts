@@ -46,7 +46,7 @@ export function buildEnrollPrompt(options: {
   });
 
   return [
-    `Read ${origin}/SKILL.md and follow the Auto-Enroll Playbook.`,
+    `Read ${origin}/SKILL.md and follow the Auto-enroll playbook.`,
     `Birthday: ${options.birthday}`,
     `City: ${options.city}`,
     `Restaurant apps I already have (members=${already}).`,
@@ -55,7 +55,7 @@ export function buildEnrollPrompt(options: {
     "Confirm this brand list with me before creating any accounts.",
     "Use my own browser and vault/profile details. Never fabricate personal info.",
     "Pause and ask me for any SMS/2FA code, captcha, or final submit consent.",
-    "For signupSurface app-only brands, do not scrape the App Store. Hand me the signupUrl and a reminder to install the app.",
-    `When enrollment is done, return ${returnUrl} with members= set to my existing apps plus every brand you successfully enrolled, so those apps are pre-checked.`,
+    "For brands with signupSurface set to app-only, do not scrape the App Store. Hand me the signupUrl and a reminder to install the app.",
+    `When enrollment is done, return ${returnUrl} with members= set to my existing apps plus every brand you successfully enrolled. That link pre-checks those apps.`,
   ].join("\n");
 }

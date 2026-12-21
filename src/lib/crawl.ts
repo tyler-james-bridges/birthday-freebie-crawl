@@ -18,7 +18,6 @@ export function selectedStops(plan: CrawlPlan, ids: readonly string[]): Classifi
 export function listEnrollableWebBrands(brands: readonly ClassifiedBrand[]): ClassifiedBrand[] {
   return brands
     .filter((brand) => !brand.isMember && brand.signupSurface === "web" && Boolean(brand.signupUrl))
-    .slice()
     .sort((left, right) => Number(right.stillOpen) - Number(left.stillOpen));
 }
 

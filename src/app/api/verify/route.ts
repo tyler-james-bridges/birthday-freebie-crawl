@@ -1,5 +1,5 @@
 import { clientIp, scrubErrorMessage } from "@/lib/errors";
-import { firecrawlConfigured, scrapeBirthdayPerk } from "@/lib/firecrawl";
+import { scrapeBirthdayPerk } from "@/lib/firecrawl";
 import { verifyDailyCap, verifyIpLimiter } from "@/lib/rate-limit";
 import { validatePublicHttpUrl } from "@/lib/ssrf";
 import { verifyCache } from "@/lib/verify-store";
@@ -31,7 +31,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ ...cached, cached: true });
   }
 
-  if (!firecrawlConfigured()) {
+  const apiKey = process.env.FIRECRAWL_API_KEY?.trim();
+  if (!apiKey) {
     return Response.json(
       { error: "Live local verification requires FIRECRAWL_API_KEY on the server." },
       { status: 503 },
@@ -54,10 +55,7 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const result = await scrapeBirthdayPerk(
-      validated.url.toString(),
-      process.env.FIRECRAWL_API_KEY!.trim(),
-    );
+    const result = await scrapeBirthdayPerk(validated.url.toString(), apiKey);
     verifyCache.set(validated.normalized, result);
     return Response.json({ ...result, cached: false });
   } catch (error) {
