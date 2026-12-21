@@ -12,7 +12,8 @@
     "sourceUrl": "https://joesfarmgrill.com",
     "sourceType": "official",
     "verifiedAt": "2026-12-20",
-    "verifiedBy": "registry"
+    "verifiedBy": "registry",
+    "signupSurface": "walk-in"
   },
   {
     "id": "eegees",
@@ -31,7 +32,8 @@
     "signupNote": "Ask if signing up on your birthday qualifies you for the birthday drink.",
     "memberNote": "Look in Rewards for a medium eegee. Use the sub discount on a separate visit.",
     "signupUrl": "https://eegees.com/rewards",
-    "welcomeOffer": "Free medium eegee with another purchase."
+    "welcomeOffer": "Free medium eegee with another purchase.",
+    "signupSurface": "web"
   },
   {
     "id": "starbucks",
@@ -49,7 +51,8 @@
     "signupNote": "Sign up 7 days ahead, save your birthday and make a purchase that earns Stars before the day.",
     "memberNote": "Check the app. You need 7 days on the rewards app, a saved birthday and a prior Star-earning purchase this year.",
     "signupUrl": "https://www.starbucks.com/rewards",
-    "ruleUrl": "https://www.starbucks.com/terms/rewards"
+    "ruleUrl": "https://www.starbucks.com/terms/rewards",
+    "signupSurface": "web"
   },
   {
     "id": "dunkin",
@@ -66,7 +69,8 @@
     "verifiedBy": "registry",
     "signupNote": "Earn extra points on a purchase. There’s no standard free birthday drink.",
     "memberNote": "Check the app for a one-day points boost on purchases.",
-    "signupUrl": "https://www.dunkindonuts.com/en/dunkinrewards"
+    "signupUrl": "https://www.dunkindonuts.com/en/dunkinrewards",
+    "signupSurface": "web"
   },
   {
     "id": "dutch-bros",
@@ -84,7 +88,8 @@
     "signupNote": "Sign up on your birthday and the birthday drink arrives tomorrow.",
     "memberNote": "Check the app for your drink. If you signed up on your birthday, look again tomorrow.",
     "signupUrl": "https://www.dutchbros.com/rewards",
-    "welcomeOffer": "Free medium drink for new accounts. Use it within 14 days."
+    "welcomeOffer": "Free medium drink for new accounts. Use it within 14 days.",
+    "signupSurface": "app-only"
   },
   {
     "id": "crumbl",
@@ -101,7 +106,8 @@
     "verifiedBy": "registry",
     "signupNote": "New signups start at Bronze. The birthday voucher requires Silver or higher.",
     "memberNote": "Check your tier and voucher balance. Silver starts at 500 Crumbs.",
-    "signupUrl": "https://crumblcookies.com/rewards"
+    "signupUrl": "https://crumblcookies.com/rewards",
+    "signupSurface": "web"
   },
   {
     "id": "red-robin",
@@ -118,7 +124,8 @@
     "verifiedBy": "registry",
     "signupNote": "Birthday offers vary by account. A free burger isn’t guaranteed.",
     "memberNote": "Check your Royalty account for a personalized offer and any spending rules.",
-    "signupUrl": "https://www.redrobin.com/royalty"
+    "signupUrl": "https://www.redrobin.com/royalty",
+    "signupSurface": "web"
   },
   {
     "id": "nothing-bundt-cakes",
@@ -136,7 +143,8 @@
     "signupNote": "Birthday coupons usually arrive a week early. Ask about late signups.",
     "memberNote": "Look for a Bundtlet coupon in Bundtastic Rewards. It expires a week after your birthday.",
     "signupUrl": "https://www.nothingbundtcakes.com/bundtastic-rewards/",
-    "welcomeOffer": "Check Bundtastic Rewards for your welcome gift. The item isn’t specified."
+    "welcomeOffer": "Check Bundtastic Rewards for your welcome gift. The item isn’t specified.",
+    "signupSurface": "web"
   },
   {
     "id": "panera-bread",
@@ -155,7 +163,8 @@
     "memberNote": "Look in MyPanera for your reward. Your tier and order history affect the offer.",
     "signupUrl": "https://www.panerabread.com/en-us/mypanera/meet-mypanera.html",
     "ruleUrl": "https://www.panerabread.com/en-us/legal/terms-of-use.html",
-    "welcomeOffer": "500 points with a qualifying purchase within 14 days of signing up."
+    "welcomeOffer": "500 points with a qualifying purchase within 14 days of signing up.",
+    "signupSurface": "web"
   },
   {
     "id": "krispy-kreme",
@@ -173,7 +182,8 @@
     "signupNote": "Ask if this year’s birthday gift will load for new signups.",
     "memberNote": "Check Rewards for your gift. Profile changes can take 24 hours to show up.",
     "signupUrl": "https://www.krispykreme.com/rewards",
-    "welcomeOffer": "Free doughnut with your next purchase."
+    "welcomeOffer": "Free doughnut with your next purchase.",
+    "signupSurface": "web"
   },
   {
     "id": "culvers",
@@ -191,7 +201,8 @@
     "signupNote": "Birthday dishes usually load on the first of the month. Ask about late signups.",
     "memberNote": "Check Delicious Rewards for a free dish. Redeem in person to avoid the online minimum.",
     "signupUrl": "https://www.culvers.com/delicious-rewards",
-    "welcomeOffer": "25% off. Check your account within an hour of signing up."
+    "welcomeOffer": "25% off. Check your account within an hour of signing up.",
+    "signupSurface": "web"
   },
   {
     "id": "chick-fil-a",
@@ -208,7 +219,8 @@
     "verifiedBy": "registry",
     "signupNote": "Add your birthday to Chick-fil-A One at least 24 hours in advance.",
     "memberNote": "Check My Rewards. You had to save your birthday at least 24 hours ahead.",
-    "signupUrl": "https://www.chick-fil-a.com/one"
+    "signupUrl": "https://www.chick-fil-a.com/one",
+    "signupSurface": "web"
   },
   {
     "id": "ihop",
@@ -226,7 +238,8 @@
     "signupNote": "Sign up before your birthday month and save your birthday at least 7 days ahead.",
     "memberNote": "Check your International Bank of Pancakes balance for 5 birthday PanCoins.",
     "signupUrl": "https://www.ihop.com/en/rewards",
-    "ruleUrl": "https://www.ihop.com/en/legal/loyalty/terms-and-conditions"
+    "ruleUrl": "https://www.ihop.com/en/legal/loyalty/terms-and-conditions",
+    "signupSurface": "web"
   },
   {
     "id": "ulta-beauty",
@@ -243,7 +256,8 @@
     "verifiedBy": "registry",
     "signupNote": "Save your birthday and opt into marketing before your birthday month starts.",
     "memberNote": "Show the birthday coupon in your email or app at the store. Gifts depend on stock.",
-    "signupUrl": "https://www.ulta.com/rewards/all"
+    "signupUrl": "https://www.ulta.com/rewards/all",
+    "signupSurface": "web"
   },
   {
     "id": "sephora",
@@ -261,7 +275,8 @@
     "signupNote": "Sign up for Beauty Insider and ask in store during your birthday month. Check stock and same-day eligibility.",
     "memberNote": "Give your Beauty Insider email in store. Choose an available gift if you haven’t claimed one this year.",
     "signupUrl": "https://www.sephora.com/beauty/beauty-insider",
-    "ruleUrl": "https://www.sephora.com/beauty/terms-conditions-beauty-insider"
+    "ruleUrl": "https://www.sephora.com/beauty/terms-conditions-beauty-insider",
+    "signupSurface": "web"
   },
   {
     "id": "jersey-mikes",
@@ -278,7 +293,8 @@
     "verifiedBy": "registry",
     "signupNote": "Save your birthday in advance, opt into emails and make a qualifying purchase in the prior 12 months.",
     "memberNote": "Check for 72 points. You need email opt-in, a saved birthday and a qualifying paid order in the prior year.",
-    "signupUrl": "https://www.jerseymikes.com/rewards"
+    "signupUrl": "https://www.jerseymikes.com/rewards",
+    "signupSurface": "web"
   },
   {
     "id": "firehouse-subs",
@@ -295,7 +311,8 @@
     "verifiedBy": "registry",
     "signupNote": "You need a previous order over $1 and another purchase to redeem. Ask when a new account qualifies.",
     "memberNote": "Check the app. You need a linked order over $1 in the past 6 months and a purchase when you redeem.",
-    "signupUrl": "https://www.firehousesubs.com/rewards"
+    "signupUrl": "https://www.firehousesubs.com/rewards",
+    "signupSurface": "web"
   },
   {
     "id": "dennys",
@@ -314,6 +331,7 @@
     "memberNote": "Check My Offers for the Slam and its expiration date before heading in.",
     "signupUrl": "https://dennys.com/rewards",
     "ruleUrl": "https://dennys.com/rewards-terms",
-    "welcomeOffer": "Choose a select item with a $1 purchase. Use within 14 days."
+    "welcomeOffer": "Choose a select item with a $1 purchase. Use within 14 days.",
+    "signupSurface": "web"
   }
 ]

@@ -48,7 +48,18 @@ The crawl response has these fields.
 - \`bsList\`: backwards-compatible alias of \`notActuallyFree\` (registry stamp remains \`BS\`)
 - \`mapsUrl\` and \`mapsUrlMobile\` (mobile routes cap at 5 stops)
 - \`icsUrl\`
-- each brand’s rule summary in \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, and \`signupCutoffLabel\`
+- \`enrollableWebBrands\`: unchecked brands with \`signupSurface: "web"\` and a \`signupUrl\`, open or upcoming cutoffs first
+- each brand’s rule summary in \`quote\`, \`sourceUrl\`, \`verifiedAt\`, \`claimWindow\`, \`signupCutoffLabel\`, and \`signupSurface\` (\`web\`, \`app-only\`, or \`walk-in\`)
+
+## Auto-Enroll Playbook
+
+Use this when the visitor wants their own agent to enroll them in web-eligible restaurant rewards programs before a birthday.
+
+1. Call \`GET /api/crawl?birthday=MM-DD&city=...&members=...\` with the visitor’s actual app IDs. Filter to unchecked brands with \`signupSurface: "web"\` (or use \`enrollableWebBrands\`). Prioritize open or upcoming signup cutoffs.
+2. Confirm the brand list with the user before creating any accounts.
+3. Use the user’s own browser and vault/profile details. Never fabricate personal info. Pause and ask the user for any SMS/2FA code, captcha, or final submit consent.
+4. For \`signupSurface: "app-only"\` brands, do not scrape the App Store. Hand the user the direct \`signupUrl\` and a reminder to install the app on their phone.
+5. Close the loop: once enrolled, return the pre-filled URL \`https://birthday-freebie-crawl.vercel.app/?birthday=MM-DD&city=...&members=<comma-separated-ids>\` so those apps are pre-checked on birthday morning. Include apps the visitor already had plus every brand successfully enrolled.
 
 ## How to interpret verdicts
 

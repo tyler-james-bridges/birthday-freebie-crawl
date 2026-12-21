@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
 import { formatVerifiedStamp } from "@/lib/birthday";
-import { displayStamp, isSelectableStop, localityLine, stampTone } from "@/lib/labels";
+import { displayStamp, isSelectableStop, localityLine, signupSurfaceCue, stampTone } from "@/lib/labels";
 import type { ClassifiedBrand } from "@/lib/types";
 
 export function BrandRow({
@@ -23,6 +23,12 @@ export function BrandRow({
 }) {
   const tone = stampTone(brand.stamp);
   const selectable = isSelectableStop(brand.bucket);
+  const signupCue = signupSurfaceCue(brand.signupSurface);
+  const showSignupCue =
+    expanded &&
+    !brand.isMember &&
+    Boolean(signupCue) &&
+    (brand.bucket === "join" || (brand.bucket === "check" && Boolean(brand.welcomeOffer)));
   const { check, busy, run } = useLiveVerify();
   const verifyButton = useRef<HTMLButtonElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
@@ -97,6 +103,7 @@ export function BrandRow({
           ) : null}
           <p className="quote">{brand.quote}</p>
           <p>Signup: {brand.signupCutoffLabel}</p>
+          {showSignupCue ? <p className="signup-surface">{signupCue}</p> : null}
           <p>Redeem: {brand.claimWindow}</p>
           <p>
             {brand.sourceType === "official" ? "Official" : "Tracker"} ·{" "}

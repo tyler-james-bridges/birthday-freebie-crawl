@@ -16,6 +16,7 @@ export function AgentConsole({
   birthdayParam,
   city,
   agentPrompt,
+  enrollPrompt,
   crawlPath,
   receiptPath,
   icsUrl,
@@ -30,6 +31,7 @@ export function AgentConsole({
   birthdayParam: string;
   city: string;
   agentPrompt: string;
+  enrollPrompt: string;
   crawlPath: string;
   receiptPath: string;
   icsUrl: string;
@@ -150,6 +152,23 @@ export function AgentConsole({
             onClick={() => void copyText("prompt", agentPrompt)}
           >
             {copied === "prompt" ? "Copied" : "Copy prompt"}
+          </button>
+        </div>
+      </section>
+
+      <section className="agent-card">
+        <h2>Auto-enroll missing web apps</h2>
+        <p className="agent-help">
+          Copy a prompt for your own agent. It confirms the brand list first, pauses on SMS or captcha, and returns a pre-checked My apps link.
+        </p>
+        <pre className="code-dark">{enrollPrompt}</pre>
+        <div className="copy-row">
+          <button
+            type="button"
+            className="matcha-btn"
+            onClick={() => void copyText("enroll", enrollPrompt)}
+          >
+            {copied === "enroll" ? "Copied" : "Copy enroll prompt"}
           </button>
         </div>
       </section>

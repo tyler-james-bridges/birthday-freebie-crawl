@@ -8,6 +8,13 @@ export function knownMemberships(ids: unknown): string[] {
   return programs.filter(({ id }) => ids.includes(id)).map(({ id }) => id);
 }
 
+export function mergeMemberships(saved: unknown, incoming: unknown): string[] {
+  return knownMemberships([
+    ...(Array.isArray(saved) ? saved : []),
+    ...(Array.isArray(incoming) ? incoming : []),
+  ]);
+}
+
 export function memberIdsFromQuery(params: URLSearchParams): string[] {
   return knownMemberships(params.get("members")?.split(",").map((id) => id.trim()));
 }

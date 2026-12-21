@@ -15,6 +15,13 @@ export function selectedStops(plan: CrawlPlan, ids: readonly string[]): Classifi
   return plan.brands.filter((brand) => ids.includes(brand.id) && isSelectableStop(brand.bucket));
 }
 
+export function listEnrollableWebBrands(brands: readonly ClassifiedBrand[]): ClassifiedBrand[] {
+  return brands
+    .filter((brand) => !brand.isMember && brand.signupSurface === "web" && Boolean(brand.signupUrl))
+    .slice()
+    .sort((left, right) => Number(right.stillOpen) - Number(left.stillOpen));
+}
+
 export function buildCrawlPlan(options: {
   birthday: BirthdayInput;
   city?: string;
@@ -55,6 +62,7 @@ export function buildCrawlPlan(options: {
     asOf: ymdToIso(today),
     nextBirthday: ymdToIso(nextBirthday),
     bsList: classified.notActuallyFree,
+    enrollableWebBrands: listEnrollableWebBrands(classified.brands),
     mapsUrl: maps.url,
     mapsUrlMobile: mapsMobile.url,
     mapsNote: mapsMobile.note,

@@ -14,6 +14,7 @@ export type BucketId = "walkIn" | "member" | "join" | "check" | "missed" | "notA
 export type SourceType = "official" | "tracker";
 export type VerifiedBy = "registry" | "firecrawl";
 export type AppMode = "human" | "agent";
+export type SignupSurface = "web" | "app-only" | "walk-in";
 
 export interface Brand {
   id: string;
@@ -21,6 +22,7 @@ export interface Brand {
   local?: string;
   verdict: RegistryVerdict;
   bucketMode: BucketMode;
+  signupSurface: SignupSurface;
   cutoffDays: number;
   memberNote?: string;
   signupNote?: string;
@@ -76,6 +78,7 @@ export interface CrawlPlan extends CrawlBuckets {
   nextBirthday: string;
   bsList: ClassifiedBrand[];
   brands: ClassifiedBrand[];
+  enrollableWebBrands: ClassifiedBrand[];
   mapsUrl: string | null;
   mapsUrlMobile: string | null;
   mapsNote: string | null;

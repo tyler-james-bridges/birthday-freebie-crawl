@@ -5,6 +5,7 @@ import {
   displayStamp,
   isSelectableStop,
   localityLine,
+  signupSurfaceCue,
   stampTone,
   stopsLabel,
 } from "@/lib/labels";
@@ -36,6 +37,12 @@ describe("plain-English labels", () => {
     expect(displayCountdown(0)).toBe("TODAY");
     expect(displayCountdown(1)).toBe("TOMORROW · 1 DAY");
     expect(displayCountdown(12)).toBe("IN 12 DAYS");
+  });
+
+  it("labels web and app-only signup surfaces", () => {
+    expect(signupSurfaceCue("web")).toBe("Web signup · agent can enroll");
+    expect(signupSurfaceCue("app-only")).toBe("App only · install on phone");
+    expect(signupSurfaceCue("walk-in")).toBeNull();
   });
 
   it("allows only walk-ins and self-reported memberships on a route", () => {
