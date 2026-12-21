@@ -25,18 +25,18 @@ export function signupCutoffLabel(brand: Brand): string {
     case "member":
     case "cutoff":
       return brand.cutoffDays <= 0
-        ? "Membership required"
-        : `Join at least ${days} before your birthday`;
+        ? "Rewards app required"
+        : `Sign up at least ${days} before your birthday`;
     case "month-prior":
       return brand.cutoffDays > 0
-        ? `Join before your birthday month and at least ${days} before your birthday`
-        : "Join before your birthday month";
+        ? `Sign up before your birthday month and at least ${days} before your birthday`
+        : "Sign up before your birthday month";
     case "unknown":
       return "Signup deadline unconfirmed";
     case "next-day":
       return "Birthday signups take until the next day";
     case "birthday-month":
-      return "You can join during your birthday month. Activation time varies.";
+      return "You can sign up during your birthday month. Activation time varies.";
     case "bs":
       return "No standard free birthday reward";
     default: {
@@ -108,7 +108,7 @@ export function classifyBrand(
     bucket = "join";
     stamp = brand.bucketMode === "next-day" && daysUntil === 0 ? "TOMORROW" : "JOIN";
     if (brand.bucketMode === "next-day" && daysUntil > 0) {
-      guidance = "Join before your birthday and check the app on the day.";
+      guidance = "Sign up before your birthday and check the app on the day.";
     }
   }
 

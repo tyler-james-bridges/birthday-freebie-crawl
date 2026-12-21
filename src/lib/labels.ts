@@ -3,7 +3,9 @@ import type { BucketId, LiveVerdict, StampVerdict } from "@/lib/types";
 export function displayStamp(stamp: StampVerdict | LiveVerdict): string {
   switch (stamp) {
     case "FREE":
+      return "FREE";
     case "JOIN":
+      return "SIGN UP";
     case "TOMORROW":
     case "CHECK":
       return stamp;

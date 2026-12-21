@@ -128,6 +128,44 @@ async function screenshot(page, filename) {
   return dest;
 }
 
+async function assertFilterTabsFit(page, label) {
+  const metrics = await page.evaluate(() => {
+    const filters = document.querySelector(".filters");
+    if (!filters) return { ok: false, reason: "missing .filters" };
+    const buttons = [...filters.querySelectorAll("button")];
+    const overflowing = buttons
+      .filter((button) => button.scrollWidth > button.clientWidth + 1)
+      .map((button) => button.textContent?.trim() ?? "");
+    const clipped = buttons
+      .filter((button) => {
+        const box = button.getBoundingClientRect();
+        return box.left < 0 || box.right > window.innerWidth + 0.5;
+      })
+      .map((button) => button.textContent?.trim() ?? "");
+    return {
+      ok:
+        buttons.length === 5 &&
+        overflowing.length === 0 &&
+        clipped.length === 0 &&
+        filters.scrollWidth <= filters.clientWidth + 1,
+      count: buttons.length,
+      labels: buttons.map((button) => button.textContent?.trim() ?? ""),
+      overflowing,
+      clipped,
+      scrollWidth: filters.scrollWidth,
+      clientWidth: filters.clientWidth,
+    };
+  });
+  if (!metrics.ok) {
+    fail(
+      `${label} filter tabs clipped or overflowing: ${JSON.stringify(metrics)}`,
+    );
+    return metrics;
+  }
+  pass(`${label} filter tabs fit cleanly (${metrics.labels.join(" · ")})`);
+  return metrics;
+}
+
 function startProductionServer() {
   const nextBin = path.join(ROOT, "node_modules", ".bin", "next");
   const child = spawn(nextBin, ["start", "-H", HOST, "-p", String(PORT)], {
@@ -268,6 +306,7 @@ async function proveHumanMobile(browser) {
   await page.getByRole("button", { name: "Human" }).waitFor();
 
   const overflow = await assertNoHorizontalOverflow(page, "Human mobile 390px");
+  await assertFilterTabsFit(page, "Human mobile 390px");
   await screenshot(page, "human-mobile.png");
 
   const dock = page.locator(".dock");
@@ -333,8 +372,8 @@ async function proveMemberships(browser) {
   const row = page.locator(".row").filter({ hasText: "Dutch Bros" });
   const tomorrow = row.getByText(/^tomorrow$/i);
   const add = row.getByRole("checkbox", { name: "Add Dutch Bros" });
-  const memberships = page.getByRole("button", { name: "My memberships" });
-  const dialog = page.getByRole("dialog", { name: "My memberships" });
+  const memberships = page.getByRole("button", { name: "Apps I already have" });
+  const dialog = page.getByRole("dialog", { name: "Apps I already have" });
   const done = dialog.getByRole("button", { name: "Done" });
   const receipt = page.getByRole("link", { name: "Receipt" });
   if (!(await tomorrow.isVisible())) {
@@ -342,18 +381,18 @@ async function proveMemberships(browser) {
     await page.close();
     return;
   }
-  await page.getByRole("button", { name: /^Join [0-9]+$/ }).click();
+  await page.getByRole("button", { name: /^Sign up [0-9]+$/ }).click();
   await page.getByRole("heading", { name: "Welcome offers" }).waitFor();
-  await page.getByRole("link", { name: "Join Culver's" }).waitFor();
+  await page.getByRole("link", { name: "Get Culver's app" }).waitFor();
   await page.getByText(/25% off/).waitFor();
   await page.getByRole("button", { name: /^All [0-9]+$/ }).click();
   await row.locator(".row-main").click();
-  await row.getByRole("link", { name: "Join Dutch Bros" }).waitFor();
-  if (await add.isVisible()) fail("A new Dutch Bros member can select tomorrow's reward today");
+  await row.getByRole("link", { name: "Get Dutch Bros app" }).waitFor();
+  if (await add.isVisible()) fail("A new Dutch Bros signup can select tomorrow's reward today");
 
   await memberships.click();
   await dialog.getByRole("checkbox", { name: "Dutch Bros", exact: true }).check();
-  await assertNoHorizontalOverflow(page, "Membership picker");
+  await assertNoHorizontalOverflow(page, "Restaurant apps picker");
   await screenshot(page, "memberships-mobile.png");
   await done.click();
   await add.waitFor();

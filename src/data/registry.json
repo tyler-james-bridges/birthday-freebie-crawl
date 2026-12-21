@@ -28,7 +28,7 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Ask if joining on your birthday qualifies you for the birthday drink.",
+    "signupNote": "Ask if signing up on your birthday qualifies you for the birthday drink.",
     "memberNote": "Look in Rewards for a medium eegee. Use the sub discount on a separate visit.",
     "signupUrl": "https://eegees.com/rewards",
     "welcomeOffer": "Free medium eegee with another purchase."
@@ -46,8 +46,8 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Join 7 days ahead, save your birthday and make a purchase that earns Stars before the day.",
-    "memberNote": "Check the app. You need 7 days of membership, a saved birthday and a prior Star-earning purchase this year.",
+    "signupNote": "Sign up 7 days ahead, save your birthday and make a purchase that earns Stars before the day.",
+    "memberNote": "Check the app. You need 7 days on the rewards app, a saved birthday and a prior Star-earning purchase this year.",
     "signupUrl": "https://www.starbucks.com/rewards",
     "ruleUrl": "https://www.starbucks.com/terms/rewards"
   },
@@ -81,8 +81,8 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Join on your birthday and the birthday drink arrives tomorrow.",
-    "memberNote": "Check the app for your drink. If you joined on your birthday, look again tomorrow.",
+    "signupNote": "Sign up on your birthday and the birthday drink arrives tomorrow.",
+    "memberNote": "Check the app for your drink. If you signed up on your birthday, look again tomorrow.",
     "signupUrl": "https://www.dutchbros.com/rewards",
     "welcomeOffer": "Free medium drink for new accounts. Use it within 14 days."
   },
@@ -99,7 +99,7 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "New members start at Bronze. The birthday voucher requires Silver or higher.",
+    "signupNote": "New signups start at Bronze. The birthday voucher requires Silver or higher.",
     "memberNote": "Check your tier and voucher balance. Silver starts at 500 Crumbs.",
     "signupUrl": "https://crumblcookies.com/rewards"
   },
@@ -155,7 +155,7 @@
     "memberNote": "Look in MyPanera for your reward. Your tier and order history affect the offer.",
     "signupUrl": "https://www.panerabread.com/en-us/mypanera/meet-mypanera.html",
     "ruleUrl": "https://www.panerabread.com/en-us/legal/terms-of-use.html",
-    "welcomeOffer": "500 points with a qualifying purchase within 14 days of joining."
+    "welcomeOffer": "500 points with a qualifying purchase within 14 days of signing up."
   },
   {
     "id": "krispy-kreme",
@@ -170,7 +170,7 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Ask if this year’s birthday gift will load for new members.",
+    "signupNote": "Ask if this year’s birthday gift will load for new signups.",
     "memberNote": "Check Rewards for your gift. Profile changes can take 24 hours to show up.",
     "signupUrl": "https://www.krispykreme.com/rewards",
     "welcomeOffer": "Free doughnut with your next purchase."
@@ -191,7 +191,7 @@
     "signupNote": "Birthday dishes usually load on the first of the month. Ask about late signups.",
     "memberNote": "Check Delicious Rewards for a free dish. Redeem in person to avoid the online minimum.",
     "signupUrl": "https://www.culvers.com/delicious-rewards",
-    "welcomeOffer": "25% off. Check your account within an hour of joining."
+    "welcomeOffer": "25% off. Check your account within an hour of signing up."
   },
   {
     "id": "chick-fil-a",
@@ -223,7 +223,7 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Join before your birthday month and save your birthday at least 7 days ahead.",
+    "signupNote": "Sign up before your birthday month and save your birthday at least 7 days ahead.",
     "memberNote": "Check your International Bank of Pancakes balance for 5 birthday PanCoins.",
     "signupUrl": "https://www.ihop.com/en/rewards",
     "ruleUrl": "https://www.ihop.com/en/legal/loyalty/terms-and-conditions"
@@ -258,7 +258,7 @@
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Join Beauty Insider and ask in store during your birthday month. Check stock and same-day eligibility.",
+    "signupNote": "Sign up for Beauty Insider and ask in store during your birthday month. Check stock and same-day eligibility.",
     "memberNote": "Give your Beauty Insider email in store. Choose an available gift if you haven’t claimed one this year.",
     "signupUrl": "https://www.sephora.com/beauty/beauty-insider",
     "ruleUrl": "https://www.sephora.com/beauty/terms-conditions-beauty-insider"
@@ -304,13 +304,13 @@
     "bucketMode": "unknown",
     "cutoffDays": 0,
     "claimWindow": "See My Offers",
-    "offer": "Free Everyday Value Slam (dine-in, rewards member)",
+    "offer": "Free Everyday Value Slam (dine-in, rewards app)",
     "quote": "Denny’s lists a birthday Slam for members. Confirm the offer in your account before ordering. The welcome offer lasts 14 days.",
     "sourceUrl": "https://dennys.com/faqs-frequently-asked-questions",
     "sourceType": "official",
     "verifiedAt": "2026-12-21",
     "verifiedBy": "registry",
-    "signupNote": "Ask if the birthday Slam applies to new members.",
+    "signupNote": "Ask if the birthday Slam applies to new signups.",
     "memberNote": "Check My Offers for the Slam and its expiration date before heading in.",
     "signupUrl": "https://dennys.com/rewards",
     "ruleUrl": "https://dennys.com/rewards-terms",

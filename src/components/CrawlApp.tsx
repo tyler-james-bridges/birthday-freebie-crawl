@@ -16,8 +16,8 @@ type FilterTab = "all" | "walkIn" | "member" | "join" | "notActuallyFree";
 const TABS: Array<{ id: FilterTab; label: string }> = [
   { id: "all", label: "All" },
   { id: "walkIn", label: "Walk-in" },
-  { id: "member", label: "Members" },
-  { id: "join", label: "Join" },
+  { id: "member", label: "My apps" },
+  { id: "join", label: "Sign up" },
   { id: "notActuallyFree", label: "Not free" },
 ];
 const NO_MEMBERSHIPS: string[] = [];
@@ -229,7 +229,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
   if (visibleMembers.length) crawl.set("members", visibleMembers.join(","));
   const agentPrompt = [
     `Read ${origin || "https://<origin>"}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${plan.city}.`,
-    visibleMembers.length && `My rewards memberships (members=${visibleMembers.join(",")}). Check each reward before adding stops.`,
+    visibleMembers.length && `Restaurant apps I already have (members=${visibleMembers.join(",")}). Check each reward before adding stops.`,
     checkedIds.length && `Checked stops: ${checkedIds.join(", ")}.`,
     maps.url && `Use this route for my selected stops: ${maps.url}`,
     maps.note,
@@ -352,7 +352,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
         )}
         <span className="summary-pill">
           <ListIcon />
-          {plan.walkIn.length} walk-in · {visibleMembers.length} joined
+          {plan.walkIn.length} walk-in · {visibleMembers.length} {visibleMembers.length === 1 ? "app" : "apps"}
         </span>
       </div>
 
@@ -372,7 +372,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
               <span className="hand-copy">
                 <span className="hand-title">Hand to Agent</span>
                 <span className="hand-sub">
-                  {visibleMembers.length ? "Includes your memberships" : "/SKILL.md"}
+                  {visibleMembers.length ? "Includes your restaurant apps" : "/SKILL.md"}
                 </span>
               </span>
             </button>
@@ -395,8 +395,8 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
           </div>
 
           {renderGroup("walkIn", "Walk in with ID")}
-          {renderGroup("member", "Your memberships", "Check your account for the reward before adding a stop.")}
-          {renderGroup("join", "Join today")}
+          {renderGroup("member", "Apps you already have", "Check the restaurant app for the reward before adding a stop.")}
+          {renderGroup("join", "Sign up today")}
           {renderGroup("welcome", "Welcome offers", "These signup perks are separate from birthday rewards. Check when each one loads.")}
           {renderGroup("check", "Check with the brand", "Birthday signup timing is unconfirmed. Check before you go.")}
           {renderGroup("missed", "Advance signup required")}

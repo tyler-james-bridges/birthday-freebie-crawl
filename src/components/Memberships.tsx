@@ -61,9 +61,9 @@ export function Memberships({
           <path d="M5 16c0-3 6-3 6 0M15 10h4M15 14h3" />
         </svg>
         <span>
-          <strong id="members-label">My memberships</strong>
+          <strong id="members-label">Apps I already have</strong>
           <span id="members-summary">
-            {count ? `${count} selected${temporary ? " for this visit" : ""}` : "Choose your rewards programs"}
+            {count ? `${count} selected${temporary ? " for this visit" : ""}` : "Choose the restaurant apps you already have"}
           </span>
         </span>
         <span className="member-action">{count ? "Edit" : "Select"}</span>
@@ -71,8 +71,8 @@ export function Memberships({
       <dialog ref={dialog} className="member-picker" aria-labelledby="members-title"
         aria-describedby="members-help">
         <header>
-          <h2 id="members-title">My memberships</h2>
-          <p id="members-help">Pick the programs you already belong to. You’ll choose route stops separately.</p>
+          <h2 id="members-title">Apps I already have</h2>
+          <p id="members-help">Pick the restaurant rewards apps you already have. You’ll choose route stops separately.</p>
         </header>
         <div className="programs">
           {programs.map(({ id, name }) => (
