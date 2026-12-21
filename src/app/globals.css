@@ -1,40 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f3ee;
+  --bg: #f7f7f5;
   --card: #ffffff;
   --dock: #ffffff;
-  --line: #dfd8ce;
-  --dock-line: #dfd8ce;
-  --fg: #1d1815;
-  --acc: #1d1815;
-  --acc-fg: #faf8f5;
-  --mut: #635850;
-  --faint: #8e8278;
-  --seg: #ede8e0;
-  --seg-on: #2b6e4f;
-  --free-fg: #1f5a3e;
-  --free-bg: rgba(43, 110, 79, 0.12);
-  --chip-bg: #e5f0ea;
-  --chip-fg: #1f5a3e;
-  --count-bg: #fbece6;
-  --count-fg: #a84420;
-  --spark: #c85a32;
-  --bad-fg: #b91c1c;
-  --bad-bg: #fde8e8;
-  --ring: #cfc6ba;
-  --dock-shadow: 0 10px 30px rgba(29, 24, 21, 0.12), 0 2px 6px rgba(29, 24, 21, 0.06);
+  --line: #e2e2dc;
+  --dockLine: #e2e2dc;
+  --fg: #161716;
+  --acc: #161716;
+  --accFg: #fafbf9;
+  --mut: #5e605c;
+  --faint: #878a84;
+  --seg: #ecece7;
+  --accent: #2b6e4f;
+  --accentSoft: #e6f1eb;
+  --accentFg: #1f5a3e;
+  --badFg: #b91c1c;
+  --badBg: #fde8e8;
+  --ring: #cecfd0;
+  --dock-shadow: 0 10px 30px rgba(22, 23, 22, 0.12), 0 2px 6px rgba(22, 23, 22, 0.06);
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-ibm-plex-mono);
-  --color-bg: #f6f3ee;
+  --color-bg: #f7f7f5;
   --color-card: #ffffff;
-  --color-fg: #1d1815;
-  --color-mut: #635850;
+  --color-fg: #161716;
+  --color-mut: #5e605c;
   --color-matcha: #2b6e4f;
-  --color-spark: #c85a32;
 }
 
 * {
@@ -47,8 +39,7 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss01";
+  font-family: var(--font-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 button,
@@ -63,7 +54,7 @@ a {
 }
 
 .mono {
-  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 .app-shell {
@@ -98,8 +89,8 @@ a {
   margin-top: 8px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--count-bg);
-  color: var(--count-fg);
+  background: var(--accentSoft);
+  color: var(--accentFg);
   font-size: 12px;
   font-weight: 650;
 }
@@ -109,7 +100,7 @@ a {
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--spark);
+  background: var(--accent);
 }
 
 .seg {
@@ -139,17 +130,13 @@ a {
 }
 
 .seg button[aria-pressed="true"] {
-  background: var(--seg-on);
+  background: var(--accent);
   color: #fff;
-  box-shadow: 0 1px 2px rgba(29, 24, 21, 0.16);
+  box-shadow: 0 1px 2px rgba(22, 23, 22, 0.16);
 }
 
-.spark {
-  color: var(--spark);
-}
-
-.seg button[aria-pressed="true"] .spark {
-  color: #fff;
+.term-icon {
+  color: currentColor;
 }
 
 .chip-row {
@@ -203,13 +190,13 @@ a {
 }
 
 .summary-pill {
-  background: var(--chip-bg);
-  color: var(--chip-fg);
+  background: var(--accentSoft);
+  color: var(--accentFg);
   border: 0;
 }
 
-.summary-pill .spark {
-  color: var(--chip-fg);
+.summary-pill .list-icon {
+  color: var(--accentFg);
 }
 
 .hand-bar {
@@ -237,12 +224,12 @@ a {
   text-align: left;
 }
 
-.bolt {
+.hand-icon {
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: var(--count-bg);
-  color: var(--spark);
+  background: var(--accentSoft);
+  color: var(--accentFg);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -308,7 +295,7 @@ a {
 .filters button[aria-pressed="true"] {
   background: var(--acc);
   border-color: var(--acc);
-  color: var(--acc-fg);
+  color: var(--accFg);
 }
 
 .section {
@@ -328,7 +315,7 @@ a {
 }
 
 .section-head.bad {
-  color: var(--bad-fg);
+  color: var(--badFg);
 }
 
 .group {
@@ -375,8 +362,8 @@ a {
 }
 
 .check[aria-checked="true"] {
-  background: var(--seg-on);
-  border-color: var(--seg-on);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .dot {
@@ -388,7 +375,7 @@ a {
 }
 
 .dot.bad {
-  background: var(--bad-fg);
+  background: var(--badFg);
 }
 
 .brand {
@@ -428,8 +415,8 @@ a {
 }
 
 .badge-free {
-  color: var(--free-fg);
-  background: var(--free-bg);
+  color: var(--accentFg);
+  background: var(--accentSoft);
 }
 
 .badge-needs {
@@ -438,8 +425,8 @@ a {
 }
 
 .badge-not-free {
-  color: var(--bad-fg);
-  background: var(--bad-bg);
+  color: var(--badFg);
+  background: var(--badBg);
 }
 
 .badge-missed {
@@ -483,7 +470,7 @@ a {
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
-  background: var(--seg-on);
+  background: var(--accent);
   color: #fff;
   font-size: 13px;
   font-weight: 650;
@@ -557,7 +544,7 @@ a {
   gap: 6px;
   border-radius: 999px;
   background: var(--dock);
-  border: 1px solid var(--dock-line);
+  border: 1px solid var(--dockLine);
   box-shadow: var(--dock-shadow);
   z-index: 30;
 }
@@ -577,7 +564,7 @@ a {
   flex: 1;
   gap: 8px;
   background: var(--acc);
-  color: var(--acc-fg);
+  color: var(--accFg);
   font-size: 15px;
 }
 
@@ -630,7 +617,7 @@ a {
   margin: 0;
   padding: 12px;
   border-radius: 14px;
-  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -640,7 +627,7 @@ a {
 
 .code-dark {
   background: var(--acc);
-  color: var(--acc-fg);
+  color: var(--accFg);
   max-height: 280px;
 }
 
@@ -668,7 +655,7 @@ a {
 
 .matcha-btn {
   border: 0;
-  background: var(--seg-on);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -695,7 +682,7 @@ a {
 }
 
 .endpoint-name {
-  font-family: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
   font-size: 12px;
   font-weight: 700;
 }

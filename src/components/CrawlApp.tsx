@@ -69,12 +69,31 @@ function matchesTab(brand: ClassifiedBrand, tab: FilterTab): boolean {
   }
 }
 
-function Spark() {
+function TerminalIcon({ size = 12 }: { size?: number }) {
   return (
-    <svg className="spark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+    <svg className="term-icon" width={size} height={size} viewBox="0 0 14 14" aria-hidden="true">
       <path
-        d="M6.4 1 2.8 6.4h2.6L5.2 11 9.2 5.4H6.6L6.4 1Z"
-        fill="currentColor"
+        d="M2.4 3.4 6.1 7 2.4 10.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M7.4 10.6h4.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg className="list-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        d="M2 3h8M2 6h8M2 9h5.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -99,14 +118,6 @@ function PinIcon() {
         strokeWidth="1.4"
       />
       <circle cx="7" cy="5.6" r="1.3" fill="currentColor" />
-    </svg>
-  );
-}
-
-function BoltIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path d="M7.6 1.2 3 7.6h3.1L6 12.8 11 6.2H7.8L7.6 1.2Z" fill="currentColor" />
     </svg>
   );
 }
@@ -254,7 +265,7 @@ export function CrawlApp() {
             Human
           </button>
           <button type="button" aria-pressed={mode === "agent"} onClick={() => setMode("agent")}>
-            <Spark /> Agent
+            <TerminalIcon /> Agent
           </button>
         </div>
       </header>
@@ -304,7 +315,7 @@ export function CrawlApp() {
           </button>
         )}
         <span className="summary-pill">
-          <Spark />
+          <ListIcon />
           {plan.walkIn.length} walk-in · {plan.member.length} app
         </span>
       </div>
@@ -313,8 +324,8 @@ export function CrawlApp() {
         <>
           <div className="hand-bar">
             <button type="button" className="hand-main" onClick={() => setMode("agent")}>
-              <span className="bolt">
-                <BoltIcon />
+              <span className="hand-icon">
+                <TerminalIcon size={14} />
               </span>
               <span className="hand-copy">
                 <span className="hand-title">Hand to Agent</span>
