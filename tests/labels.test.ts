@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countdownPill,
   displayCountdown,
   displayStamp,
   isSelectableStop,
@@ -32,5 +33,11 @@ describe("plain-English labels", () => {
     expect(isSelectableStop("member")).toBe(true);
     expect(isSelectableStop("missed")).toBe(false);
     expect(isSelectableStop("notActuallyFree")).toBe(false);
+  });
+
+  it("formats the native countdown pill", () => {
+    expect(countdownPill(1, 12, 21)).toBe("Tomorrow · Dec 21");
+    expect(countdownPill(0, 12, 21)).toBe("Today · Dec 21");
+    expect(countdownPill(12, 3, 4)).toBe("In 12 days · Mar 4");
   });
 });

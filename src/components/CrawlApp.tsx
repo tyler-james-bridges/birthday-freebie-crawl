@@ -3,49 +3,23 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
-import {
-  DEFAULT_BIRTHDAY,
-  DEFAULT_CITY,
-  daysInMonth,
-  formatBirthdayParam,
-} from "@/lib/birthday";
+import { DEFAULT_BIRTHDAY, DEFAULT_CITY, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, defaultReceiptStops } from "@/lib/crawl";
 import {
-  displayCountdown,
+  countdownPill,
   displayStamp,
   formatBirthdayShort,
   isSelectableStop,
   stampTone,
-  stopsLabel,
 } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
-import type {
-  AppMode,
-  ClassifiedBrand,
-  FilterTab,
-  LiveVerifyResult,
-} from "@/lib/types";
-
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
+import type { AppMode, ClassifiedBrand, FilterTab, LiveVerifyResult } from "@/lib/types";
 
 const TABS: Array<{ id: FilterTab; label: string }> = [
   { id: "all", label: "All" },
   { id: "walkIn", label: "Walk-in" },
-  { id: "appRequired", label: "App required" },
+  { id: "appRequired", label: "App" },
   { id: "missed", label: "Missed" },
   { id: "notFree", label: "Not free" },
 ];
@@ -95,40 +69,71 @@ function matchesTab(brand: ClassifiedBrand, tab: FilterTab): boolean {
   }
 }
 
+function Spark() {
+  return (
+    <svg className="spark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        d="M6.4 1 2.8 6.4h2.6L5.2 11 9.2 5.4H6.6L6.4 1Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M1.5 5.5h11M4.5 1.5v2M9.5 1.5v2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path
+        d="M7 12.2S2.8 8.4 2.8 5.6a4.2 4.2 0 1 1 8.4 0c0 2.8-4.2 6.6-4.2 6.6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle cx="7" cy="5.6" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
+function BoltIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M7.6 1.2 3 7.6h3.1L6 12.8 11 6.2H7.8L7.6 1.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function CrawlApp() {
   const [mode, setMode] = useState<AppMode>("human");
   const [month, setMonth] = useState(DEFAULT_BIRTHDAY.month);
   const [day, setDay] = useState(DEFAULT_BIRTHDAY.day);
   const [city, setCity] = useState(DEFAULT_CITY);
+  const [editingCity, setEditingCity] = useState(false);
   const [tab, setTab] = useState<FilterTab>("all");
   const [checked, setChecked] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [notFreeOpen, setNotFreeOpen] = useState(false);
   const [verifyUrl, setVerifyUrl] = useState("");
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [verifyResult, setVerifyResult] = useState<LiveVerifyResult | null>(null);
-  const origin = useSyncExternalStore(
-    subscribeNoop,
-    getOriginSnapshot,
-    getServerOriginSnapshot,
-  );
-  const isMobile = useSyncExternalStore(
-    subscribeMobile,
-    getMobileSnapshot,
-    getServerMobileSnapshot,
-  );
+  const [copied, setCopied] = useState(false);
+  const origin = useSyncExternalStore(subscribeNoop, getOriginSnapshot, getServerOriginSnapshot);
+  const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
 
   const maxDay = daysInMonth(2024, month);
   const safeDay = Math.min(day, maxDay);
+  const dateValue = `2026-${String(month).padStart(2, "0")}-${String(safeDay).padStart(2, "0")}`;
 
   const plan = useMemo(
-    () =>
-      buildCrawlPlan({
-        birthday: { month, day: safeDay },
-        city,
-        origin,
-      }),
+    () => buildCrawlPlan({ birthday: { month, day: safeDay }, city, origin }),
     [month, safeDay, city, origin],
   );
 
@@ -149,15 +154,19 @@ export function CrawlApp() {
   const receiptStopIds = checked.length > 0 ? checked : fallbackStops.map((brand) => brand.id);
   const receiptHref = `/api/receipt?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(plan.city)}&stops=${encodeURIComponent(receiptStopIds.join(","))}`;
   const icsHref = `/api/ics?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(plan.city)}`;
+  const agentPrompt = `Read ${origin || "https://<origin>"}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${plan.city}.`;
 
   const walkInBrands = visibleBrands.filter((brand) => brand.bucket === "walkIn");
   const memberBrands = visibleBrands.filter((brand) => brand.bucket === "member");
   const missedBrands = visibleBrands.filter((brand) => brand.bucket === "missed");
   const notFreeBrands = visibleBrands.filter((brand) => brand.bucket === "notActuallyFree");
-  const showNotFreeList = tab === "notFree" || notFreeOpen;
-
-  const summaryPlace = `${formatBirthdayShort(month, safeDay)} in ${plan.city}`;
-  const summaryCounts = `${plan.walkIn.length} walk-in · ${plan.member.length} if you have the app · ${plan.notActuallyFree.length} not actually free`;
+  const tabCounts: Record<FilterTab, number> = {
+    all: plan.brands.length,
+    walkIn: plan.walkIn.length,
+    appRequired: plan.member.length,
+    missed: plan.missed.length,
+    notFree: plan.notActuallyFree.length,
+  };
 
   function toggleCheck(id: string) {
     setChecked((current) =>
@@ -170,7 +179,7 @@ export function CrawlApp() {
     setVerifyResult(null);
   }
 
-  async function runVerify() {
+  async function runVerify(url = verifyUrl) {
     setVerifyBusy(true);
     setVerifyError(null);
     setVerifyResult(null);
@@ -178,7 +187,7 @@ export function CrawlApp() {
       const response = await fetch("/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: verifyUrl }),
+        body: JSON.stringify({ url }),
       });
       const data = (await response.json()) as LiveVerifyResult & { error?: string };
       if (!response.ok) {
@@ -193,259 +202,215 @@ export function CrawlApp() {
     }
   }
 
-  function renderSection(title: string, brands: ClassifiedBrand[]) {
+  async function copyPrompt() {
+    await navigator.clipboard.writeText(agentPrompt);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  }
+
+  function renderGroup(title: string, brands: ClassifiedBrand[], tone: "plain" | "bad" = "plain") {
     if (brands.length === 0) return null;
     return (
       <section className="section">
-        <h2 className="section-title">
-          {title} · {brands.length}
-        </h2>
-        {brands.map((brand) => (
-          <BrandRow
-            key={brand.id}
-            brand={brand}
-            checked={checked.includes(brand.id)}
-            expanded={expanded === brand.id}
-            onToggleCheck={() => toggleCheck(brand.id)}
-            onToggleExpand={() =>
-              setExpanded((current) => (current === brand.id ? null : brand.id))
-            }
-          />
-        ))}
+        <div className={`section-head${tone === "bad" ? " bad" : ""}`}>
+          <span>
+            {title}
+            {tone === "bad" ? ` (${brands.length})` : ""}
+          </span>
+          {tone === "plain" ? <span>{brands.length}</span> : null}
+        </div>
+        <div className="group">
+          {brands.map((brand) => (
+            <BrandRow
+              key={brand.id}
+              brand={brand}
+              checked={checked.includes(brand.id)}
+              expanded={expanded === brand.id}
+              verifyBusy={verifyBusy}
+              onToggleCheck={() => toggleCheck(brand.id)}
+              onToggleExpand={() =>
+                setExpanded((current) => (current === brand.id ? null : brand.id))
+              }
+              onLiveVerify={() => {
+                setVerifyUrl(brand.sourceUrl);
+                void runVerify(brand.sourceUrl);
+              }}
+            />
+          ))}
+        </div>
       </section>
     );
   }
 
   return (
-    <div className="desk">
-      <div className="guide">
-        <header className="topbar">
-          <div className="brand-lockup">
-            <h1 className="brand-title">Birthday Freebie Crawl</h1>
-            <p className="brand-sub">Verified perks · field guide</p>
-          </div>
-          <div className="mode-switch" role="group" aria-label="Human or Agent mode">
-            <button
-              type="button"
-              aria-pressed={mode === "human"}
-              onClick={() => setMode("human")}
-            >
-              Human
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "agent"}
-              onClick={() => setMode("agent")}
-            >
-              Agent
-            </button>
-          </div>
-        </header>
-
-        <div className={`guide-body${mode === "human" ? " human" : ""}`}>
-          <div className="field-grid">
-            <div className="field">
-              <label htmlFor="birthday-month">Birthday</label>
-              <div className="birthday-row">
-                <select
-                  id="birthday-month"
-                  value={month}
-                  onChange={(event) => {
-                    setMonth(Number(event.target.value));
-                    clearSpotCheck();
-                  }}
-                >
-                  {MONTHS.map((label, index) => (
-                    <option key={label} value={index + 1}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  id="birthday-day"
-                  aria-label="Birthday day"
-                  value={safeDay}
-                  onChange={(event) => {
-                    setDay(Number(event.target.value));
-                    clearSpotCheck();
-                  }}
-                >
-                  {Array.from({ length: maxDay }, (_, index) => index + 1).map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <p className="countdown mono">{displayCountdown(plan.daysUntilBirthday)}</p>
-            </div>
-
-            <div className="field">
-              <label htmlFor="city">City</label>
-              <input
-                id="city"
-                value={city}
-                onChange={(event) => {
-                  setCity(event.target.value);
-                  clearSpotCheck();
-                }}
-                autoComplete="address-level2"
-              />
-            </div>
-          </div>
-
-          <p className="summary">
-            <span className="summary-line">{summaryPlace}</span>
-            <span className="summary-line">{summaryCounts}</span>
-          </p>
-
-          {mode === "human" ? (
-            <>
-              <div className="tabs" role="tablist" aria-label="Offer filters">
-                {TABS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={tab === item.id}
-                    onClick={() => setTab(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              {renderSection("Walk in with ID", walkInBrands)}
-              {renderSection("If you already have the app", memberBrands)}
-              {renderSection("Missed cutoff this year", missedBrands)}
-
-              {notFreeBrands.length > 0 ? (
-                <section className="section">
-                  <button
-                    type="button"
-                    className="not-free-toggle"
-                    aria-expanded={showNotFreeList}
-                    onClick={() => {
-                    if (tab === "notFree") return;
-                    setNotFreeOpen((current) => !current);
-                  }}
-                  >
-                    <span className="not-free-copy">
-                      <span className="section-title">
-                        Skip these — not actually free ({notFreeBrands.length})
-                      </span>
-                      <span className="section-sub">
-                        Chains people still drive to that removed or gated their birthday
-                        freebie.
-                      </span>
-                    </span>
-                    <span className="details-btn">{showNotFreeList ? "Hide ▴" : "Show ▾"}</span>
-                  </button>
-                  {showNotFreeList
-                    ? notFreeBrands.map((brand) => (
-                        <BrandRow
-                          key={brand.id}
-                          brand={brand}
-                          checked={checked.includes(brand.id)}
-                          expanded={expanded === brand.id}
-                          onToggleCheck={() => toggleCheck(brand.id)}
-                          onToggleExpand={() =>
-                            setExpanded((current) => (current === brand.id ? null : brand.id))
-                          }
-                        />
-                      ))
-                    : null}
-                </section>
-              ) : null}
-
-              {visibleBrands.length === 0 ? (
-                <p className="note">No offers match this filter.</p>
-              ) : null}
-
-              <section className="verify-block">
-                <h2 className="section-title">Check any local spot</h2>
-                <p className="section-sub">Paste a restaurant URL for a live Firecrawl check.</p>
-                <div className="verify-strip">
-                  <input
-                    value={verifyUrl}
-                    onChange={(event) => setVerifyUrl(event.target.value)}
-                    placeholder="https://local-spot.example"
-                    inputMode="url"
-                    aria-label="Local spot URL"
-                  />
-                  <button type="button" onClick={() => void runVerify()} disabled={verifyBusy}>
-                    {verifyBusy ? "Checking" : "Check"}
-                  </button>
-                </div>
-                {verifyError ? <p className="note">{verifyError}</p> : null}
-                {verifyResult ? (
-                  <div className="live-result">
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                      <strong>{verifyResult.offer}</strong>
-                      <span className={`stamp stamp-${stampTone(verifyResult.verdict)}`}>
-                        {displayStamp(verifyResult.verdict)}
-                      </span>
-                    </div>
-                    {verifyResult.quote ? (
-                      <p className="quote">&ldquo;{verifyResult.quote}&rdquo;</p>
-                    ) : null}
-                    <p>Signup cutoff: {verifyResult.signupCutoff}</p>
-                    <p>Claim window: {verifyResult.claimWindow}</p>
-                    <p>
-                      Source:{" "}
-                      <a
-                        className="source-url"
-                        href={verifyResult.sourceUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {verifyResult.sourceUrl}
-                      </a>
-                    </p>
-                  </div>
-                ) : null}
-              </section>
-
-              {maps.note && checkedBrands.length > 0 ? <p className="note">{maps.note}</p> : null}
-            </>
-          ) : (
-            <AgentConsole
-              origin={origin}
-              birthdayParam={birthdayParam}
-              city={plan.city}
-              checkedIds={checked}
-              verifyUrl={verifyUrl}
-              verifyBusy={verifyBusy}
-              verifyError={verifyError}
-              verifyResult={verifyResult}
-              onVerifyUrlChange={setVerifyUrl}
-              onRunVerify={() => void runVerify()}
-            />
-          )}
+    <div className="app-shell">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">Birthday Crawl</h1>
+          <div className="count-pill">{countdownPill(plan.daysUntilBirthday, month, safeDay)}</div>
         </div>
+        <div className="seg" role="group" aria-label="Human or Agent mode">
+          <button type="button" aria-pressed={mode === "human"} onClick={() => setMode("human")}>
+            Human
+          </button>
+          <button type="button" aria-pressed={mode === "agent"} onClick={() => setMode("agent")}>
+            <Spark /> Agent
+          </button>
+        </div>
+      </header>
 
-        {mode === "human" ? (
-          <div className="sticky-bar">
-            <div className="sticky-count">{stopsLabel(checkedBrands.length)}</div>
-            <div className="sticky-actions">
-              {maps.url ? (
-                <a className="primary" href={maps.url} target="_blank" rel="noreferrer">
-                  Route
-                </a>
-              ) : (
-                <span className="disabled-action" title="Select at least one stop to open a route">
-                  Route
-                </span>
-              )}
-              <a href={receiptHref} target="_blank" rel="noreferrer">
-                Receipt PNG
-              </a>
-              <a href={icsHref} aria-label="Download 30-day reminder calendar">
-                .ics
-              </a>
-            </div>
-          </div>
-        ) : null}
+      <div className="chip-row">
+        <label className="chip">
+          <CalendarIcon />
+          <span>{formatBirthdayShort(month, safeDay)}</span>
+          <input
+            className="chip-date"
+            type="date"
+            aria-label="Birthday"
+            value={dateValue}
+            onChange={(event) => {
+              const parts = event.target.value.split("-").map(Number);
+              const nextMonth = parts[1];
+              const nextDay = parts[2];
+              if (!nextMonth || !nextDay) return;
+              setMonth(nextMonth);
+              setDay(Math.min(nextDay, daysInMonth(2024, nextMonth)));
+              clearSpotCheck();
+            }}
+          />
+        </label>
+        {editingCity ? (
+          <label className="chip">
+            <PinIcon />
+            <input
+              className="chip-edit"
+              aria-label="City"
+              value={city}
+              autoFocus
+              onChange={(event) => {
+                setCity(event.target.value);
+                clearSpotCheck();
+              }}
+              onBlur={() => setEditingCity(false)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") setEditingCity(false);
+              }}
+            />
+          </label>
+        ) : (
+          <button type="button" className="chip" onClick={() => setEditingCity(true)}>
+            <PinIcon />
+            <span>{plan.city}</span>
+          </button>
+        )}
+        <span className="summary-pill">
+          <Spark />
+          {plan.walkIn.length} walk-in · {plan.member.length} app
+        </span>
       </div>
+
+      {mode === "human" ? (
+        <>
+          <div className="hand-bar">
+            <button type="button" className="hand-main" onClick={() => setMode("agent")}>
+              <span className="bolt">
+                <BoltIcon />
+              </span>
+              <span className="hand-copy">
+                <span className="hand-title">Hand to Agent</span>
+                <span className="hand-sub mono">/SKILL.md</span>
+              </span>
+            </button>
+            <button type="button" className="copy-pill" onClick={() => void copyPrompt()}>
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+
+          <div className="filters" role="tablist" aria-label="Offer filters">
+            {TABS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={tab === item.id}
+                onClick={() => setTab(item.id)}
+              >
+                {item.label} ({tabCounts[item.id]})
+              </button>
+            ))}
+          </div>
+
+          {renderGroup("Walk in with ID", walkInBrands)}
+          {renderGroup("If you already have the app", memberBrands)}
+          {renderGroup("Missed this year", missedBrands)}
+          {renderGroup("Skip — not actually free", notFreeBrands, "bad")}
+
+          {visibleBrands.length === 0 ? <p className="note">No offers match this filter.</p> : null}
+
+          <section className="local-card">
+            <h2>Check a local URL</h2>
+            <div className="local-row">
+              <input
+                value={verifyUrl}
+                onChange={(event) => setVerifyUrl(event.target.value)}
+                placeholder="https://local-spot.example"
+                inputMode="url"
+                aria-label="Local spot URL"
+              />
+              <button type="button" className="verify-mini" onClick={() => void runVerify()} disabled={verifyBusy}>
+                {verifyBusy ? "Checking" : "Check"}
+              </button>
+            </div>
+            {verifyError ? <p className="note">{verifyError}</p> : null}
+            {verifyResult ? (
+              <div className="note">
+                <strong>{verifyResult.offer}</strong>{" "}
+                <span className={`badge badge-${stampTone(verifyResult.verdict)}`}>
+                  {displayStamp(verifyResult.verdict)}
+                </span>
+                {verifyResult.quote ? <p className="quote">&ldquo;{verifyResult.quote}&rdquo;</p> : null}
+              </div>
+            ) : null}
+          </section>
+
+          {maps.note && checkedBrands.length > 0 ? <p className="note">{maps.note}</p> : null}
+
+          <div className="dock-fade" />
+          <div className="dock">
+            {maps.url ? (
+              <a className="route-btn" href={maps.url} target="_blank" rel="noreferrer">
+                <span aria-hidden="true">↗</span>
+                Route · {checkedBrands.length} {checkedBrands.length === 1 ? "stop" : "stops"}
+              </a>
+            ) : (
+              <span className="route-btn disabled">
+                <span aria-hidden="true">↗</span>
+                Route · 0 stops
+              </span>
+            )}
+            <a className="dock-btn" href={receiptHref} target="_blank" rel="noreferrer">
+              <span aria-hidden="true">▣</span>
+              Receipt
+            </a>
+            <a className="dock-btn" href={icsHref} aria-label="Download calendar reminder">
+              <span aria-hidden="true">▦</span>
+              .ics
+            </a>
+          </div>
+        </>
+      ) : (
+        <AgentConsole
+          origin={origin}
+          birthdayParam={birthdayParam}
+          city={plan.city}
+          checkedIds={checkedBrands.map((brand) => brand.id)}
+          verifyUrl={verifyUrl}
+          verifyBusy={verifyBusy}
+          verifyError={verifyError}
+          verifyResult={verifyResult}
+          onVerifyUrlChange={setVerifyUrl}
+          onRunVerify={() => void runVerify()}
+        />
+      )}
     </div>
   );
 }

@@ -153,11 +153,11 @@ export function AgentConsole({
         <p className="agent-help">
           One prompt, already filled with this origin, birthday, city, and any checked stops.
         </p>
-        <pre className="prompt-box">{agentPrompt}</pre>
+        <pre className="code-dark">{agentPrompt}</pre>
         <div className="copy-row">
           <button
             type="button"
-            className="solid-btn"
+            className="matcha-btn"
             onClick={() => void copyText("prompt", agentPrompt)}
           >
             {copied === "prompt" ? "Copied" : "Copy prompt"}
@@ -170,7 +170,7 @@ export function AgentConsole({
         <p className="agent-help">
           Structured plan for {birthdayParam} in {city}. Agents can quote this verbatim.
         </p>
-        {crawlError ? <p className="note">{crawlError}</p> : <pre className="json-box">{crawlJson}</pre>}
+        {crawlError ? <p className="note">{crawlError}</p> : <pre className="code-dark">{crawlJson}</pre>}
         <div className="copy-row">
           <button
             type="button"
@@ -190,7 +190,7 @@ export function AgentConsole({
           <div className="endpoint" key={endpoint.id}>
             <div className="endpoint-name">{endpoint.label}</div>
             <p className="endpoint-desc">{endpoint.description}</p>
-            <pre className="curl-box">{endpoint.curl}</pre>
+            <pre className="code-light">{endpoint.curl}</pre>
             <div className="copy-row">
               <button
                 type="button"
@@ -209,16 +209,15 @@ export function AgentConsole({
         <p className="agent-help">
           Paste a public restaurant URL. Private hosts and loopback addresses return HTTP 400.
         </p>
-        <div className="verify-strip">
+        <div className="local-row">
           <input
-            className="agent-input"
             value={verifyUrl}
             onChange={(event) => onVerifyUrlChange(event.target.value)}
             placeholder="https://local-spot.example"
             inputMode="url"
             aria-label="Verify URL"
           />
-          <button type="button" onClick={onRunVerify} disabled={verifyBusy}>
+          <button type="button" className="verify-mini" onClick={onRunVerify} disabled={verifyBusy}>
             {verifyBusy ? "Checking" : "Verify"}
           </button>
         </div>
@@ -227,7 +226,7 @@ export function AgentConsole({
           <div className="live-result">
             <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
               <strong>{verifyResult.offer}</strong>
-              <span className={`stamp stamp-${stampTone(verifyResult.verdict)}`}>
+              <span className={`badge badge-${stampTone(verifyResult.verdict)}`}>
                 {displayStamp(verifyResult.verdict)}
               </span>
             </div>

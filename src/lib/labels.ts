@@ -69,6 +69,13 @@ export function displayCountdown(daysUntil: number): string {
   return `IN ${daysUntil} DAYS`;
 }
 
+export function countdownPill(daysUntil: number, month: number, day: number): string {
+  const date = formatBirthdayShort(month, day);
+  if (daysUntil === 0) return `Today · ${date}`;
+  if (daysUntil === 1) return `Tomorrow · ${date}`;
+  return `In ${daysUntil} days · ${date}`;
+}
+
 export function isSelectableStop(bucket: "walkIn" | "member" | "missed" | "notActuallyFree"): boolean {
   switch (bucket) {
     case "walkIn":

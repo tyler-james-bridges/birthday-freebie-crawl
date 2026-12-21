@@ -50,8 +50,8 @@ export async function GET(request: Request): Promise<Response> {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#FFF8EC",
-          color: "#241610",
+          backgroundColor: "#F6F3EE",
+          color: "#1D1815",
           fontFamily: "IBM Plex Mono",
           padding: "56px 64px",
         }}

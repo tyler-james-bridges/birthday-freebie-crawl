@@ -10,19 +10,23 @@ export function BrandRow({
   expanded,
   onToggleCheck,
   onToggleExpand,
+  onLiveVerify,
+  verifyBusy,
 }: {
   brand: ClassifiedBrand;
   checked: boolean;
   expanded: boolean;
   onToggleCheck: () => void;
   onToggleExpand: () => void;
+  onLiveVerify: () => void;
+  verifyBusy: boolean;
 }) {
   const tone = stampTone(brand.stamp);
   const selectable = isSelectableStop(brand.bucket);
 
   return (
-    <div className="line">
-      <div className={`line-main${selectable ? "" : " no-check"}`}>
+    <div className="row">
+      <div className="row-main">
         {selectable ? (
           <button
             type="button"
@@ -32,41 +36,54 @@ export function BrandRow({
             aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
             onClick={onToggleCheck}
           >
-            {checked ? <span className="check-mark">✓</span> : null}
+            {checked ? (
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M3 7.2 5.6 10 11 4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : null}
           </button>
-        ) : null}
-        <div className="item-copy">
-          <div className="item-name">{brand.name}</div>
-          <div className="item-offer">{brand.offer}</div>
-          <div className="item-meta">{localityLine(brand.locality, brand.local)}</div>
+        ) : (
+          <span className={`dot${brand.bucket === "notActuallyFree" ? " bad" : ""}`} aria-hidden="true" />
+        )}
+        <div>
+          <div className={`brand${selectable ? "" : " muted"}`}>{brand.name}</div>
+          <div className="offer">{brand.offer}</div>
+          <div className="meta">{localityLine(brand.locality, brand.local)}</div>
         </div>
-        <div className="item-actions">
-          <span className={`stamp stamp-${tone}`}>{displayStamp(brand.stamp)}</span>
-          <button
-            type="button"
-            className="details-btn"
-            aria-expanded={expanded}
-            onClick={onToggleExpand}
-          >
-            {expanded ? "Hide" : "Details"} {expanded ? "▴" : "▾"}
-          </button>
-        </div>
+        <span className={`badge badge-${tone}`}>{displayStamp(brand.stamp)}</span>
+        <button
+          type="button"
+          className="chevron"
+          aria-expanded={expanded}
+          aria-label={`${expanded ? "Hide" : "Show"} details for ${brand.name}`}
+          onClick={onToggleExpand}
+        >
+          ›
+        </button>
       </div>
       {expanded ? (
-        <div className={`expand${selectable ? "" : " no-check"}`}>
+        <div className="expand">
           <p className="quote">&ldquo;{brand.quote}&rdquo;</p>
-          <p>Signup cutoff: {brand.signupCutoffLabel}</p>
-          <p>Claim window: {brand.claimWindow}</p>
-          <p>
-            Source:{" "}
-            <a className="source-url" href={brand.sourceUrl} target="_blank" rel="noreferrer">
-              {brand.sourceUrl}
-            </a>
-          </p>
+          <p>Signup: {brand.signupCutoffLabel}</p>
           <p>
             {brand.sourceType === "official" ? "Official" : "Tracker"} ·{" "}
             <span className="mono">{formatVerifiedStamp(brand.verifiedAt)}</span>
           </p>
+          <p>
+            <a className="source-url" href={brand.sourceUrl} target="_blank" rel="noreferrer">
+              {brand.sourceUrl}
+            </a>
+          </p>
+          <button type="button" className="verify-mini" onClick={onLiveVerify} disabled={verifyBusy}>
+            {verifyBusy ? "Checking" : "Live verify"}
+          </button>
         </div>
       ) : null}
     </div>
