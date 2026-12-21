@@ -8,6 +8,7 @@ import {
 } from "@/lib/birthday";
 import { buildCrawlPlan } from "@/lib/crawl";
 import { normalizeCity } from "@/lib/city";
+import { displayStamp } from "@/lib/labels";
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
@@ -34,7 +35,7 @@ export async function GET(request: Request): Promise<Response> {
   const selected = stopIds.length
     ? plan.brands.filter((brand) => stopIds.includes(brand.id))
     : [];
-  const bsDodged = plan.bsList.length;
+  const skippedNotFree = plan.notActuallyFree.length;
 
   const [regular, bold] = await Promise.all([
     loadFont("IBMPlexMono-Regular.ttf"),
@@ -49,7 +50,7 @@ export async function GET(request: Request): Promise<Response> {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F7F5EE",
+          backgroundColor: "#FAF8F3",
           color: "#141412",
           fontFamily: "IBM Plex Mono",
           padding: "56px 64px",
@@ -59,7 +60,7 @@ export async function GET(request: Request): Promise<Response> {
           BIRTHDAY FREEBIE CRAWL
         </div>
         <div style={{ display: "flex", justifyContent: "center", fontSize: 20, marginTop: 8 }}>
-          THERMAL HAUL RECEIPT
+          HAUL RECEIPT
         </div>
         <div style={{ display: "flex", marginTop: 28, fontSize: 22, letterSpacing: 4 }}>
           {"- ".repeat(24).trim()}
@@ -94,7 +95,7 @@ export async function GET(request: Request): Promise<Response> {
                 }}
               >
                 <span>{brand.name.toUpperCase()}</span>
-                <span>{brand.stamp}</span>
+                <span>{displayStamp(brand.stamp)}</span>
               </div>
             ))
           )}
@@ -107,8 +108,8 @@ export async function GET(request: Request): Promise<Response> {
           <span>{String(selected.length)}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 24 }}>
-          <span>BS DEALS DODGED</span>
-          <span>{String(bsDodged)}</span>
+          <span>SKIPPED (NOT FREE)</span>
+          <span>{String(skippedNotFree)}</span>
         </div>
         <div
           style={{

@@ -1,14 +1,15 @@
 # Birthday Freebie Crawl
 
-Phone-first thermal receipt for verified birthday freebies. Defaults to Gilbert, AZ. Built with Next.js App Router, TypeScript, and Tailwind CSS for zero-config Vercel deploys.
+Phone-first field guide for verified birthday freebies. Defaults to Gilbert, AZ. Built with Next.js App Router, TypeScript, and Tailwind CSS for zero-config Vercel deploys.
 
 ## What it does
 
-- Computes `daysUntilBirthday` and sorts offers into walk-in, member, and missed/BS buckets.
+- Computes `daysUntilBirthday` and sorts offers into walk-in, app/member, missed cutoff, and not-actually-free buckets.
 - Shows verbatim rules, signup cutoffs, claim windows, and source URLs.
 - Checks any local spot URL through Firecrawl `/scrape` JSON extraction (`POST /api/verify`).
 - Prints a haul receipt PNG, a Google Maps multi-stop route, and a 30-day `.ics` reminder.
 - Serves `/SKILL.md`, `/llms.txt`, and `/api/crawl` for agents.
+- Human mode is the readable crawl planner. Agent mode is a live handoff console with a copyable prompt, crawl JSON, and curl snippets.
 
 ## Local setup
 
@@ -34,8 +35,10 @@ npm run verify:registry
 ## Agent surface
 
 ```
-Read https://<origin>/SKILL.md and plan my birthday crawl for 12-21 in Gilbert, AZ
+Read https://<origin>/SKILL.md and plan my birthday crawl for 12-21 in Gilbert, AZ.
 ```
+
+`/api/crawl` still returns `bsList` for older clients. The same brands are also available as `notActuallyFree`.
 
 ## Deploy
 

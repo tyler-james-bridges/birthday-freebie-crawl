@@ -2,10 +2,11 @@ export type RegistryVerdict = "FREE" | "NEEDS $" | "BS";
 export type StampVerdict = RegistryVerdict | "MISSED";
 export type LiveVerdict = StampVerdict | "NO PERK FOUND";
 export type BucketMode = "walk-in" | "member" | "cutoff" | "bs" | "month-prior";
-export type BucketId = "walkIn" | "member" | "missed";
+export type BucketId = "walkIn" | "member" | "missed" | "notActuallyFree";
 export type SourceType = "official" | "tracker";
 export type VerifiedBy = "registry" | "firecrawl";
-export type FilterTab = "ALL" | "WALK-IN" | "MEMBER" | "MISSED" | "BS";
+export type FilterTab = "all" | "walkIn" | "appRequired" | "missed" | "notFree";
+export type AppMode = "human" | "agent";
 
 export interface Brand {
   id: string;
@@ -53,6 +54,7 @@ export interface CrawlBuckets {
   walkIn: ClassifiedBrand[];
   member: ClassifiedBrand[];
   missed: ClassifiedBrand[];
+  notActuallyFree: ClassifiedBrand[];
 }
 
 export interface CrawlPlan extends CrawlBuckets {

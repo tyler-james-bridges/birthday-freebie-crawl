@@ -31,7 +31,7 @@ describe("daysUntilBirthday", () => {
   });
 });
 
-describe("three-bucket classification", () => {
+describe("bucket classification", () => {
   it("puts walk-in spots in walkIn and keeps member cutoffs open when birthday is tomorrow", () => {
     const result = classifyRegistry(
       REGISTRY,
@@ -57,8 +57,25 @@ describe("three-bucket classification", () => {
     expect(chickfila?.bucket).toBe("missed");
     expect(ihop?.bucket).toBe("missed");
     expect(ihop?.stamp).toBe("MISSED");
-    expect(dunkin?.bucket).toBe("missed");
+    expect(dunkin?.bucket).toBe("notActuallyFree");
     expect(dunkin?.stamp).toBe("BS");
+  });
+
+  it("keeps not-actually-free brands out of the missed cutoff bucket", () => {
+    const result = classifyRegistry(
+      REGISTRY,
+      { month: 12, day: 21 },
+      "Gilbert, AZ",
+      phoenixNoon("2026-12-20"),
+    );
+
+    const notFreeIds = result.notActuallyFree.map((brand) => brand.id);
+    expect(notFreeIds).toEqual(["dunkin", "crumbl", "red-robin"]);
+    expect(
+      result.missed.some((brand) => ["dunkin", "crumbl", "red-robin"].includes(brand.id)),
+    ).toBe(false);
+    expect(result.missed.every((brand) => brand.stamp === "MISSED")).toBe(true);
+    expect(result.notActuallyFree.every((brand) => brand.stamp === "BS")).toBe(true);
   });
 
   it("opens month-prior brands before the 1st of the birthday month", () => {

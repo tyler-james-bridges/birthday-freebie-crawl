@@ -8,7 +8,11 @@ import { classifyRegistry } from "@/lib/classify";
 import { mapsQueryForBrand, normalizeCity } from "@/lib/city";
 import { buildMapsRoute } from "@/lib/maps";
 import { REGISTRY } from "@/lib/registry";
-import type { BirthdayInput, CrawlPlan } from "@/lib/types";
+import type { BirthdayInput, ClassifiedBrand, CrawlPlan } from "@/lib/types";
+
+export function defaultReceiptStops(plan: Pick<CrawlPlan, "walkIn" | "member">): ClassifiedBrand[] {
+  return [...plan.walkIn, ...plan.member.filter((brand) => brand.stamp === "FREE")];
+}
 
 export function buildCrawlPlan(options: {
   birthday: BirthdayInput;
@@ -30,6 +34,7 @@ export function buildCrawlPlan(options: {
   const mapsMobile = buildMapsRoute(routeStops, { mobile: true });
   const origin = options.origin?.replace(/\/$/, "") ?? "";
   const icsPath = `/api/ics?birthday=${encodeURIComponent(birthdayParam)}&city=${encodeURIComponent(city)}`;
+  const notActuallyFree = classified.notActuallyFree;
 
   return {
     birthday: birthdayParam,
@@ -42,7 +47,8 @@ export function buildCrawlPlan(options: {
     walkIn: classified.walkIn,
     member: classified.member,
     missed: classified.missed,
-    bsList: classified.brands.filter((brand) => brand.stamp === "BS"),
+    notActuallyFree,
+    bsList: notActuallyFree,
     brands: classified.brands,
     mapsUrl: maps.url,
     mapsUrlMobile: mapsMobile.url,

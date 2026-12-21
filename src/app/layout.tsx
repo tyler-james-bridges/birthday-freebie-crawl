@@ -1,6 +1,11 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
 
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
@@ -11,12 +16,18 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Birthday Freebie Crawl",
   description:
-    "Verified birthday freebies, BS detection, and a thermal receipt crawl plan.",
+    "Verified birthday freebies, not-actually-free detector, and an agent-ready crawl plan.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${plexMono.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} ${plexMono.variable} h-full`}>
       <body className="min-h-full">{children}</body>
     </html>
   );
