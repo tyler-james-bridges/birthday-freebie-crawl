@@ -108,6 +108,60 @@ function CalendarIcon() {
   );
 }
 
+function ReceiptIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M4.4 2.4h9.2c.6 0 1 .4 1 1v12.1l-1.7-1.15-1.7 1.15-1.7-1.15-1.7 1.15-1.7-1.15-1.7 1.15V3.4c0-.6.4-1 1-1Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M6.4 6.4h5.2M6.4 9h5.2M6.4 11.6h3.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CalendarDockIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <rect
+        x="2.4"
+        y="3.6"
+        width="13.2"
+        height="12"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 2.2v2.8M12 2.2v2.8M2.4 7.4h13.2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function RouteIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path
+        d="M5 13 13 5M7.2 5H13v5.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function PinIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -389,22 +443,22 @@ export function CrawlApp() {
           <div className="dock">
             {maps.url ? (
               <a className="route-btn" href={maps.url} target="_blank" rel="noreferrer">
-                <span aria-hidden="true">↗</span>
+                <RouteIcon />
                 Route · {checkedBrands.length} {checkedBrands.length === 1 ? "stop" : "stops"}
               </a>
             ) : (
               <span className="route-btn disabled">
-                <span aria-hidden="true">↗</span>
+                <RouteIcon />
                 Route · 0 stops
               </span>
             )}
             <a className="dock-btn" href={receiptHref} target="_blank" rel="noreferrer">
-              <span aria-hidden="true">▣</span>
+              <ReceiptIcon />
               Receipt
             </a>
             <a className="dock-btn" href={icsHref} aria-label="Download calendar reminder">
-              <span aria-hidden="true">▦</span>
-              .ics
+              <CalendarDockIcon />
+              Calendar
             </a>
           </div>
         </>
