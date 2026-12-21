@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
 import { formatVerifiedStamp } from "@/lib/birthday";
 import { displayStamp, isSelectableStop, localityLine, stampTone } from "@/lib/labels";
 import type { ClassifiedBrand } from "@/lib/types";
@@ -10,19 +12,26 @@ export function BrandRow({
   expanded,
   onToggleCheck,
   onToggleExpand,
-  onLiveVerify,
-  verifyBusy,
 }: {
   brand: ClassifiedBrand;
   checked: boolean;
   expanded: boolean;
   onToggleCheck: () => void;
   onToggleExpand: () => void;
-  onLiveVerify: () => void;
-  verifyBusy: boolean;
 }) {
   const tone = stampTone(brand.stamp);
   const selectable = isSelectableStop(brand.bucket);
+  const { check, busy, run } = useLiveVerify();
+  const verifyButton = useRef<HTMLButtonElement>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (check.status !== "success" && check.status !== "error") return;
+    const bounds = verifyButton.current?.getBoundingClientRect();
+    if (bounds && bounds.bottom > 0 && bounds.top < window.innerHeight) {
+      feedback.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [check]);
 
   return (
     <div className="row">
@@ -92,9 +101,18 @@ export function BrandRow({
               {brand.sourceUrl}
             </a>
           </p>
-          <button type="button" className="verify-mini" onClick={onLiveVerify} disabled={verifyBusy}>
-            {verifyBusy ? "Checking" : "Live verify"}
+          <button
+            ref={verifyButton}
+            type="button"
+            className="verify-mini"
+            onClick={() => void run(brand.sourceUrl)}
+            disabled={busy}
+          >
+            {busy ? "Checking" : "Live verify"}
           </button>
+          <div ref={feedback} role="status" aria-busy={busy} className="verify-feedback">
+            <VerifyFeedback check={check} />
+          </div>
         </div>
       ) : null}
     </div>
