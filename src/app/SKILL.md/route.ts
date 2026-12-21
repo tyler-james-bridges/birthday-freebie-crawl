@@ -18,12 +18,13 @@ Use this skill to plan a birthday freebie crawl from live, sourced rules. Do not
 
 Replace \`ORIGIN\` with this site's origin.
 
-1. Read this file: \`GET ORIGIN/SKILL.md\`
-2. Index: \`GET ORIGIN/llms.txt\`
-3. Crawl plan: \`GET ORIGIN/api/crawl?birthday=MM-DD&city=CITY\`
-4. Live local check: \`POST ORIGIN/api/verify\` with JSON \`{ "url": "https://example.com" }\`
-5. Receipt PNG: \`GET ORIGIN/api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2\`
-6. Calendar reminder: \`GET ORIGIN/api/ics?birthday=MM-DD&city=CITY\`
+1. Health: \`GET ORIGIN/api/health\`
+2. Read this file: \`GET ORIGIN/SKILL.md\`
+3. Index: \`GET ORIGIN/llms.txt\`
+4. Crawl plan: \`GET ORIGIN/api/crawl?birthday=MM-DD&city=CITY\`
+5. Live local check: \`POST ORIGIN/api/verify\` with JSON \`{ "url": "https://example.com" }\`
+6. Receipt PNG: \`GET ORIGIN/api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2\`
+7. Calendar reminder: \`GET ORIGIN/api/ics?birthday=MM-DD&city=CITY\`
 
 ## How to call \`/api/crawl\`
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { displayStamp, localityLine, stopsLabel } from "@/lib/labels";
+import {
+  displayCountdown,
+  displayStamp,
+  isSelectableStop,
+  localityLine,
+  stopsLabel,
+} from "@/lib/labels";
 
 describe("plain-English labels", () => {
   it("maps registry stamps to readable badges", () => {
@@ -16,5 +22,15 @@ describe("plain-English labels", () => {
     expect(stopsLabel(0)).toBe("0 stops");
     expect(stopsLabel(1)).toBe("1 stop selected");
     expect(stopsLabel(3)).toBe("3 stops selected");
+  });
+
+  it("formats the warm countdown chip and blocks missed or not-free stops", () => {
+    expect(displayCountdown(0)).toBe("TODAY");
+    expect(displayCountdown(1)).toBe("TOMORROW · 1 DAY");
+    expect(displayCountdown(12)).toBe("IN 12 DAYS");
+    expect(isSelectableStop("walkIn")).toBe(true);
+    expect(isSelectableStop("member")).toBe(true);
+    expect(isSelectableStop("missed")).toBe(false);
+    expect(isSelectableStop("notActuallyFree")).toBe(false);
   });
 });

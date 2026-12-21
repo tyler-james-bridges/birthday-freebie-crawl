@@ -1,7 +1,7 @@
 "use client";
 
 import { formatVerifiedStamp } from "@/lib/birthday";
-import { displayStamp, localityLine, stampTone } from "@/lib/labels";
+import { displayStamp, isSelectableStop, localityLine, stampTone } from "@/lib/labels";
 import type { ClassifiedBrand } from "@/lib/types";
 
 export function BrandRow({
@@ -18,20 +18,23 @@ export function BrandRow({
   onToggleExpand: () => void;
 }) {
   const tone = stampTone(brand.stamp);
+  const selectable = isSelectableStop(brand.bucket);
 
   return (
     <div className="line">
-      <div className="line-main">
-        <button
-          type="button"
-          className="check"
-          role="checkbox"
-          aria-checked={checked}
-          aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
-          onClick={onToggleCheck}
-        >
-          {checked ? <span className="check-mark">✓</span> : null}
-        </button>
+      <div className={`line-main${selectable ? "" : " no-check"}`}>
+        {selectable ? (
+          <button
+            type="button"
+            className="check"
+            role="checkbox"
+            aria-checked={checked}
+            aria-label={`${checked ? "Remove" : "Add"} ${brand.name}`}
+            onClick={onToggleCheck}
+          >
+            {checked ? <span className="check-mark">✓</span> : null}
+          </button>
+        ) : null}
         <div className="item-copy">
           <div className="item-name">{brand.name}</div>
           <div className="item-offer">{brand.offer}</div>
@@ -50,7 +53,7 @@ export function BrandRow({
         </div>
       </div>
       {expanded ? (
-        <div className="expand">
+        <div className={`expand${selectable ? "" : " no-check"}`}>
           <p className="quote">&ldquo;{brand.quote}&rdquo;</p>
           <p>Signup cutoff: {brand.signupCutoffLabel}</p>
           <p>Claim window: {brand.claimWindow}</p>

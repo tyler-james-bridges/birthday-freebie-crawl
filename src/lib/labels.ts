@@ -63,6 +63,27 @@ export function formatBirthdayShort(month: number, day: number): string {
   return `${MONTHS[month - 1]} ${day}`;
 }
 
+export function displayCountdown(daysUntil: number): string {
+  if (daysUntil === 0) return "TODAY";
+  if (daysUntil === 1) return "TOMORROW · 1 DAY";
+  return `IN ${daysUntil} DAYS`;
+}
+
+export function isSelectableStop(bucket: "walkIn" | "member" | "missed" | "notActuallyFree"): boolean {
+  switch (bucket) {
+    case "walkIn":
+    case "member":
+      return true;
+    case "missed":
+    case "notActuallyFree":
+      return false;
+    default: {
+      const exhaustive: never = bucket;
+      return exhaustive;
+    }
+  }
+}
+
 export function stopsLabel(count: number): string {
   if (count === 0) return "0 stops";
   if (count === 1) return "1 stop selected";

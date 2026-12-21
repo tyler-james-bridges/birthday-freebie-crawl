@@ -54,6 +54,12 @@ export function AgentConsole({
 
   const endpoints: EndpointRef[] = [
     {
+      id: "health",
+      label: "GET /api/health",
+      description: "Service health JSON for uptime and qai checks.",
+      curl: `curl -sS "${liveOrigin}/api/health"`,
+    },
+    {
       id: "skill",
       label: "GET /SKILL.md",
       description: "Agent skill file with crawl rules and endpoint usage.",

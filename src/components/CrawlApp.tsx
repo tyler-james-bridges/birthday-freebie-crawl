@@ -11,7 +11,14 @@ import {
 } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, defaultReceiptStops } from "@/lib/crawl";
-import { displayStamp, formatBirthdayShort, stampTone, stopsLabel } from "@/lib/labels";
+import {
+  displayCountdown,
+  displayStamp,
+  formatBirthdayShort,
+  isSelectableStop,
+  stampTone,
+  stopsLabel,
+} from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
 import type {
   AppMode,
@@ -126,7 +133,9 @@ export function CrawlApp() {
   );
 
   const visibleBrands = plan.brands.filter((brand) => matchesTab(brand, tab));
-  const checkedBrands = plan.brands.filter((brand) => checked.includes(brand.id));
+  const checkedBrands = plan.brands.filter(
+    (brand) => checked.includes(brand.id) && isSelectableStop(brand.bucket),
+  );
   const maps = buildMapsRoute(
     checkedBrands.map((brand) => ({
       name: brand.name,
@@ -147,7 +156,8 @@ export function CrawlApp() {
   const notFreeBrands = visibleBrands.filter((brand) => brand.bucket === "notActuallyFree");
   const showNotFreeList = tab === "notFree" || notFreeOpen;
 
-  const summary = `${formatBirthdayShort(month, safeDay)} in ${plan.city} · ${plan.walkIn.length} walk-in · ${plan.member.length} if you have the app · ${plan.notActuallyFree.length} not actually free`;
+  const summaryPlace = `${formatBirthdayShort(month, safeDay)} in ${plan.city}`;
+  const summaryCounts = `${plan.walkIn.length} walk-in · ${plan.member.length} if you have the app · ${plan.notActuallyFree.length} not actually free`;
 
   function toggleCheck(id: string) {
     setChecked((current) =>
@@ -267,7 +277,7 @@ export function CrawlApp() {
                   ))}
                 </select>
               </div>
-              <p className="countdown mono">{plan.countdown}</p>
+              <p className="countdown mono">{displayCountdown(plan.daysUntilBirthday)}</p>
             </div>
 
             <div className="field">
@@ -284,7 +294,10 @@ export function CrawlApp() {
             </div>
           </div>
 
-          <p className="summary">{summary}</p>
+          <p className="summary">
+            <span className="summary-line">{summaryPlace}</span>
+            <span className="summary-line">{summaryCounts}</span>
+          </p>
 
           {mode === "human" ? (
             <>
@@ -393,7 +406,6 @@ export function CrawlApp() {
               </section>
 
               {maps.note && checkedBrands.length > 0 ? <p className="note">{maps.note}</p> : null}
-              <p className="footer">Rules change. Read the quoted source before you go.</p>
             </>
           ) : (
             <AgentConsole
