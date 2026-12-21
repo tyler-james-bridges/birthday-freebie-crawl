@@ -5,7 +5,7 @@ const LLMS = `# Birthday Freebie Crawl
 - Health: /api/health
 - Skill: /SKILL.md
 - Crawl JSON: /api/crawl?birthday=MM-DD&city=Gilbert%2C%20AZ
-- Live local verification: POST /api/verify  { "url": "https://..." }
+- Live scrape via Firecrawl: POST /api/verify  { "url": "https://..." }
 - Receipt PNG: /api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2
 - Calendar reminder: /api/ics?birthday=MM-DD&city=CITY
 

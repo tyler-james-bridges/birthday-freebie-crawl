@@ -762,13 +762,53 @@ a {
   border: 1px solid var(--line);
 }
 
-.local-card h2 {
+.local-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-card .local-head {
+  margin-bottom: 6px;
+}
+
+.local-card h2,
+.agent-card .local-head h2 {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mut);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg);
+}
+
+.firecrawl-tag {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.firecrawl-caption {
+  margin: 8px 0 0;
+  color: var(--accentFg);
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.verify-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verify-verdict .firecrawl-caption {
+  margin: 0;
 }
 
 .local-row {

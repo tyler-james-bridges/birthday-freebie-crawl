@@ -148,7 +148,7 @@ export function BrandRow({
             onClick={() => void run(brand.sourceUrl)}
             disabled={busy}
           >
-            {busy ? "Checking" : "Live verify"}
+            {busy ? "Checking" : "Verify live with Firecrawl"}
           </button>
           <div ref={feedback} role="status" aria-busy={busy} className="verify-feedback">
             <VerifyFeedback check={check} />

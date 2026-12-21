@@ -71,7 +71,7 @@ export function AgentConsole({
     {
       id: "verify",
       label: "POST /api/verify",
-      description: "Live Firecrawl check for a public restaurant URL.",
+      description: "Live scrape via Firecrawl for a public restaurant URL.",
       curl: `curl -sS -X POST "${liveOrigin}/api/verify" -H "Content-Type: application/json" -d '{"url":"https://joesfarmgrill.com"}'`,
     },
     {
@@ -213,9 +213,12 @@ export function AgentConsole({
       </section>
 
       <section className="agent-card">
-        <h2>Check a public URL</h2>
+        <div className="local-head">
+          <h2>Check a public URL</h2>
+          <span className="firecrawl-tag">Firecrawl</span>
+        </div>
         <p className="agent-help">
-          Paste a public restaurant URL. Private hosts and loopback addresses return HTTP 400.
+          Live scrape via Firecrawl. Paste a public restaurant URL. Private hosts and loopback addresses return HTTP 400.
         </p>
         <div className="local-row">
           <input
@@ -238,6 +241,7 @@ export function AgentConsole({
                 {displayStamp(verifyResult.verdict)}
               </span>
             </div>
+            <p className="firecrawl-caption">Verified live with Firecrawl</p>
             {verifyResult.quote ? <p className="quote">&quot;{verifyResult.quote}&quot;</p> : null}
             <p>Signup cutoff: {verifyResult.signupCutoff}</p>
             <p>Claim window: {verifyResult.claimWindow}</p>

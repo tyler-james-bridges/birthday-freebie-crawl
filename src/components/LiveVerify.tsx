@@ -39,10 +39,13 @@ export function VerifyFeedback({ check }: { check: Check }) {
   const { result } = check;
   return (
     <div className="note">
-      <strong>{result.offer}</strong>{" "}
-      <span className={`badge badge-${stampTone(result.verdict)}`}>
-        {displayStamp(result.verdict)}
-      </span>
+      <div className="verify-verdict">
+        <strong>{result.offer}</strong>
+        <span className={`badge badge-${stampTone(result.verdict)}`}>
+          {displayStamp(result.verdict)}
+        </span>
+        <span className="firecrawl-caption">Verified live with Firecrawl</span>
+      </div>
       {result.quote && result.quote !== result.offer ? (
         <p className="quote">&quot;{result.quote}&quot;</p>
       ) : null}

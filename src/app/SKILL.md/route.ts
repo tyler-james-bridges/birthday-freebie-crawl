@@ -22,7 +22,7 @@ Replace \`ORIGIN\` with this site's origin.
 2. Read this file: \`GET ORIGIN/SKILL.md\`
 3. Index: \`GET ORIGIN/llms.txt\`
 4. Crawl plan: \`GET ORIGIN/api/crawl?birthday=MM-DD&city=CITY\`
-5. Live local check: \`POST ORIGIN/api/verify\` with JSON \`{ "url": "https://example.com" }\`
+5. Live scrape via Firecrawl: \`POST ORIGIN/api/verify\` with JSON \`{ "url": "https://example.com" }\`
 6. Receipt PNG: \`GET ORIGIN/api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2\`
 7. Calendar reminder: \`GET ORIGIN/api/ics?birthday=MM-DD&city=CITY\`
 
@@ -74,9 +74,9 @@ Paraphrase registry summaries and link to the brand. Only live checks return an 
 
 ## Optional local verification
 
-If the user names a local spot that is not in the registry:
+If the user names a local spot that is not in the registry, \`POST /api/verify\` asks Firecrawl to scrape that page.
 
-1. \`POST /api/verify\` with the official URL.
+1. \`POST /api/verify\` with the official URL. Firecrawl returns the live quote.
 2. If the response is HTTP 503, tell the user live checks need \`FIRECRAWL_API_KEY\` on the server. Do not invent a verdict.
 3. Return the live \`verdict\`, \`quote\`, \`signupCutoff\`, \`claimWindow\`, and \`sourceUrl\`.
 

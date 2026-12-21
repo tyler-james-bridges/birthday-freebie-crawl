@@ -481,7 +481,11 @@ export function CrawlApp({
           ) : null}
 
           <section className="local-card">
-            <h2>Check a local URL</h2>
+            <div className="local-head">
+              <h2>Live URL check</h2>
+              <span className="firecrawl-tag">Firecrawl</span>
+            </div>
+            <p className="firecrawl-caption">Scraped live with Firecrawl</p>
             <div className="local-row">
               <input
                 value={verifyUrl}

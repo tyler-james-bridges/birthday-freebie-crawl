@@ -353,15 +353,18 @@ async function proveHumanMobile(browser) {
       json: { offer, verdict: "FREE", quote: "Show your ID on your birthday." },
     }),
   );
-  const verify = details.getByRole("button", { name: "Live verify" });
+  const verify = details.getByRole("button", { name: "Verify live with Firecrawl" });
   await verify.evaluate((button) => button.scrollIntoView({ block: "center" }));
   await verify.click();
   const result = page.getByText(offer, { exact: true });
   await result.waitFor({ timeout: 5000 });
   const box = await result.boundingBox();
   const toolbar = await dock.boundingBox();
+  const firecrawlCredit = page.getByText("Verified live with Firecrawl");
   if (!(await details.getByText(offer, { exact: true }).isVisible())) {
     fail("Live verify returned an offer outside the expanded brand");
+  } else if (!(await firecrawlCredit.isVisible())) {
+    fail("Live verify result does not say it was verified live with Firecrawl");
   } else if (!box || !toolbar || box.y < 0 || box.y + box.height > toolbar.y) {
     fail("Live verify offer is outside the visible area above the dock");
   } else {
@@ -553,6 +556,7 @@ async function proveAgentView(browser) {
   await page.getByRole("heading", { name: /Hand this to Grok Bot/ }).waitFor();
   await page.getByText("GET /SKILL.md").waitFor();
   await page.getByText("GET /api/health").waitFor();
+  await page.getByText("Live scrape via Firecrawl").first().waitFor();
   await assertNoHorizontalOverflow(page, "Agent view 390px");
   await screenshot(page, "agent-view.png");
   pass("Agent view captured");
