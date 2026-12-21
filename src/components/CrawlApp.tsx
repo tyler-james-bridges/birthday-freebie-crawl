@@ -3,18 +3,13 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
+import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
 import { DEFAULT_BIRTHDAY, DEFAULT_CITY, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, defaultReceiptStops } from "@/lib/crawl";
-import {
-  countdownPill,
-  displayStamp,
-  formatBirthdayShort,
-  isSelectableStop,
-  stampTone,
-} from "@/lib/labels";
+import { countdownPill, formatBirthdayShort, isSelectableStop } from "@/lib/labels";
 import { buildMapsRoute } from "@/lib/maps";
-import type { AppMode, ClassifiedBrand, FilterTab, LiveVerifyResult } from "@/lib/types";
+import type { AppMode, ClassifiedBrand, FilterTab } from "@/lib/types";
 
 const TABS: Array<{ id: FilterTab; label: string }> = [
   { id: "all", label: "All" },
@@ -186,9 +181,7 @@ export function CrawlApp() {
   const [checked, setChecked] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [verifyUrl, setVerifyUrl] = useState("");
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [verifyError, setVerifyError] = useState<string | null>(null);
-  const [verifyResult, setVerifyResult] = useState<LiveVerifyResult | null>(null);
+  const { check, busy, run, clear: clearSpotCheck } = useLiveVerify();
   const [copied, setCopied] = useState(false);
   const origin = useSyncExternalStore(subscribeNoop, getOriginSnapshot, getServerOriginSnapshot);
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
@@ -239,34 +232,6 @@ export function CrawlApp() {
     );
   }
 
-  function clearSpotCheck() {
-    setVerifyError(null);
-    setVerifyResult(null);
-  }
-
-  async function runVerify(url = verifyUrl) {
-    setVerifyBusy(true);
-    setVerifyError(null);
-    setVerifyResult(null);
-    try {
-      const response = await fetch("/api/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url }),
-      });
-      const data = (await response.json()) as LiveVerifyResult & { error?: string };
-      if (!response.ok) {
-        setVerifyError(data.error || "Verification failed.");
-        return;
-      }
-      setVerifyResult(data);
-    } catch {
-      setVerifyError("Verification failed.");
-    } finally {
-      setVerifyBusy(false);
-    }
-  }
-
   async function copyPrompt() {
     await navigator.clipboard.writeText(agentPrompt);
     setCopied(true);
@@ -291,15 +256,10 @@ export function CrawlApp() {
               brand={brand}
               checked={checked.includes(brand.id)}
               expanded={expanded === brand.id}
-              verifyBusy={verifyBusy}
               onToggleCheck={() => toggleCheck(brand.id)}
               onToggleExpand={() =>
                 setExpanded((current) => (current === brand.id ? null : brand.id))
               }
-              onLiveVerify={() => {
-                setVerifyUrl(brand.sourceUrl);
-                void runVerify(brand.sourceUrl);
-              }}
             />
           ))}
         </div>
@@ -439,20 +399,11 @@ export function CrawlApp() {
                 inputMode="url"
                 aria-label="Local spot URL"
               />
-              <button type="button" className="verify-mini" onClick={() => void runVerify()} disabled={verifyBusy}>
-                {verifyBusy ? "Checking" : "Check"}
+              <button type="button" className="verify-mini" onClick={() => void run(verifyUrl)} disabled={busy}>
+                {busy ? "Checking" : "Check"}
               </button>
             </div>
-            {verifyError ? <p className="note">{verifyError}</p> : null}
-            {verifyResult ? (
-              <div className="note">
-                <strong>{verifyResult.offer}</strong>{" "}
-                <span className={`badge badge-${stampTone(verifyResult.verdict)}`}>
-                  {displayStamp(verifyResult.verdict)}
-                </span>
-                {verifyResult.quote ? <p className="quote">&ldquo;{verifyResult.quote}&rdquo;</p> : null}
-              </div>
-            ) : null}
+            <VerifyFeedback check={check} />
           </section>
 
           {maps.note && checkedBrands.length > 0 ? <p className="note">{maps.note}</p> : null}
@@ -487,11 +438,11 @@ export function CrawlApp() {
           city={plan.city}
           checkedIds={checkedBrands.map((brand) => brand.id)}
           verifyUrl={verifyUrl}
-          verifyBusy={verifyBusy}
-          verifyError={verifyError}
-          verifyResult={verifyResult}
+          verifyBusy={busy}
+          verifyError={check.status === "error" ? check.message : null}
+          verifyResult={check.status === "success" ? check.result : null}
           onVerifyUrlChange={setVerifyUrl}
-          onRunVerify={() => void runVerify()}
+          onRunVerify={() => void run(verifyUrl)}
         />
       )}
     </div>

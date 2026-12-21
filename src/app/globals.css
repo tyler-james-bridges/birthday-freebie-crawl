@@ -544,6 +544,19 @@ a {
   opacity: 0.5;
 }
 
+.verify-feedback {
+  overflow-wrap: anywhere;
+  scroll-margin-bottom: 108px;
+}
+
+.verify-feedback strong {
+  color: var(--fg);
+}
+
+.verify-feedback .quote {
+  margin: 4px 0 0;
+}
+
 .local-card {
   margin-top: 18px;
   padding: 14px;
