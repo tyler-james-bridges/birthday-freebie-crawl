@@ -32,7 +32,7 @@ export function signupCutoffLabel(brand: Brand): string {
       return "Sign up before the 1st of your birthday month";
     case "bs":
       return brand.cutoffDays > 0
-        ? `Listed cutoff ${brand.cutoffDays} days (offer is BS)`
+        ? `Listed cutoff ${brand.cutoffDays} days (not actually free)`
         : "No real freebie";
     default: {
       const exhaustive: never = brand.bucketMode;
@@ -76,7 +76,7 @@ export function classifyBrand(
   let stamp: StampVerdict;
 
   if (brand.verdict === "BS" || brand.bucketMode === "bs") {
-    bucket = "missed";
+    bucket = "notActuallyFree";
     stamp = "BS";
   } else if (brand.bucketMode === "walk-in") {
     bucket = "walkIn";
@@ -129,5 +129,6 @@ export function classifyRegistry(
     walkIn: classified.filter((brand) => brand.bucket === "walkIn"),
     member: classified.filter((brand) => brand.bucket === "member"),
     missed: classified.filter((brand) => brand.bucket === "missed"),
+    notActuallyFree: classified.filter((brand) => brand.bucket === "notActuallyFree"),
   };
 }

@@ -1,7 +1,8 @@
 const LLMS = `# Birthday Freebie Crawl
 
-> Verified birthday freebies, BS detection, thermal receipt share card, and agent crawl planning.
+> Verified birthday freebies, not-actually-free detection, haul receipt share card, and agent crawl planning.
 
+- Health: /api/health
 - Skill: /SKILL.md
 - Crawl JSON: /api/crawl?birthday=MM-DD&city=Gilbert%2C%20AZ
 - Live local verification: POST /api/verify  { "url": "https://..." }

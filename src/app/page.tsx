@@ -1,5 +1,5 @@
-import { ReceiptApp } from "@/components/ReceiptApp";
+import { CrawlApp } from "@/components/CrawlApp";
 
 export default function Home() {
-  return <ReceiptApp />;
+  return <CrawlApp />;
 }
