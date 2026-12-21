@@ -507,7 +507,7 @@ async function proveFirstVisitStates(browser) {
   const signupRow = page.locator(".row").filter({ hasText: "Culver's" });
   await signupRow.locator(".row-main").click();
   await page.waitForTimeout(200);
-  const signupCue = signupRow.getByText("Web signup · agent can enroll");
+  const signupCue = signupRow.getByText("Web signup. Your agent can enroll you.");
   await signupCue.waitFor();
   await signupCue.evaluate((node) => node.scrollIntoView({ block: "center" }));
   await signupRow.getByRole("button", { name: "I have this app" }).waitFor();
