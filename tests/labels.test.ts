@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   displayStamp,
+  firecrawlResultLabel,
   isSelectableStop,
   localityLine,
   signupSurfaceCue,
@@ -13,6 +14,10 @@ describe("plain-English labels", () => {
     expect(displayStamp("NEEDS $")).toBe("PURCHASE REQ");
     expect(displayStamp("BS")).toBe("NOT FREE");
     expect(displayStamp("MISSED")).toBe("PRIOR SIGNUP");
+    expect(displayStamp("NEXT YEAR")).toBe("NEXT YEAR");
+    expect(stampTone("NEXT YEAR")).toBe("missed");
+    expect(firecrawlResultLabel(false)).toBe("Verified live with Firecrawl");
+    expect(firecrawlResultLabel(true)).toBe("Cached Firecrawl result");
     expect(displayStamp("JOIN")).toBe("SIGN UP");
     expect(displayStamp("TOMORROW")).toBe("TOMORROW");
     expect(displayStamp("CHECK")).toBe("CHECK");

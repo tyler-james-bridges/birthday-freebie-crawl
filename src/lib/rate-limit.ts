@@ -37,5 +37,7 @@ export class DailyCap {
   }
 }
 
-export const verifyIpLimiter = new SlidingWindowLimiter(5, 60 * 60 * 1000);
-export const verifyDailyCap = new DailyCap(25);
+export const verifyHourlyIpLimit = 5;
+export const verifyDailyLimit = 100;
+export const verifyIpLimiter = new SlidingWindowLimiter(verifyHourlyIpLimit, 60 * 60 * 1000);
+export const verifyDailyCap = new DailyCap(verifyDailyLimit);

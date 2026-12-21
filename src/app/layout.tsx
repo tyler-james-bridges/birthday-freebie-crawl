@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const description =
-  "Verified birthday freebies, a check for offers that are not actually free, and a crawl plan for agents.";
+  "18 birthday offers checked. 3 aren't free. Build a birthday route for your date and city, or live-check any local spot with Firecrawl.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://birthday-freebie-crawl.vercel.app"),

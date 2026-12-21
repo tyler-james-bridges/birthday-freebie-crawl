@@ -61,9 +61,17 @@ describe("bucket classification", () => {
       stillOpen: false,
     });
     expect(plan.missed.find((brand) => brand.id === "starbucks")).toMatchObject({
-      stamp: "MISSED",
+      stamp: "NEXT YEAR",
       stillOpen: false,
     });
+    for (const id of ["starbucks", "ihop", "ulta-beauty", "nothing-bundt-cakes", "culvers"]) {
+      expect(plan.brands.find((brand) => brand.id === id)?.guidance).toMatch(/^Likely next year\./);
+    }
+    expect(plan.check.find((brand) => brand.id === "culvers")?.stamp).toBe("NEXT YEAR");
+    expect(plan.check.find((brand) => brand.id === "nothing-bundt-cakes")?.stamp).toBe("NEXT YEAR");
+    expect(plan.brands.find((brand) => brand.id === "sephora")?.guidance).toBe(
+      "Join Beauty Insider, then grab your birthday gift at checkout or online.",
+    );
     expect(plan.brands.every((brand) => !brand.isMember && brand.guidance.trim())).toBe(true);
     expect(plan.icsUrl).not.toContain("members=");
   });
@@ -130,7 +138,10 @@ describe("bucket classification", () => {
       expect(brand).toMatchObject({ stamp: "BS", isMember: true, stillOpen: false });
       expect(brand.guidance).toBe(brand.memberNote);
     }
-    expect(plan.missed.every((brand) => brand.stamp === "MISSED")).toBe(true);
+    expect(plan.missed.every((brand) => brand.stamp === "MISSED" || brand.stamp === "NEXT YEAR")).toBe(
+      true,
+    );
+    expect(plan.missed.find((brand) => brand.id === "chick-fil-a")?.stamp).toBe("MISSED");
   });
 
   it("uses the inclusive signup boundary without assuming membership", () => {
@@ -141,7 +152,10 @@ describe("bucket classification", () => {
       verdict: "NEEDS $",
       stillOpen: true,
     });
-    expect(sixDays.missed.map((brand) => brand.id)).toContain("starbucks");
+    expect(sixDays.missed.find((brand) => brand.id === "starbucks")).toMatchObject({
+      stamp: "MISSED",
+    });
+    expect(sixDays.brands.find((brand) => brand.id === "starbucks")?.guidance).not.toMatch(/Likely next year/);
     const dutchBros = oneWeek.join.find((brand) => brand.id === "dutch-bros");
     expect(dutchBros?.stamp).toBe("JOIN");
     expect(dutchBros?.guidance).not.toMatch(/today|tomorrow/i);
@@ -177,5 +191,16 @@ describe("bucket classification", () => {
     expect(result.brands.some((brand) => brand.id === "joes-farm-grill")).toBe(false);
     expect(result.brands.some((brand) => brand.id === "eegees")).toBe(false);
     expect(result.brands.some((brand) => brand.id === "starbucks")).toBe(true);
+  });
+
+  it("never tells a visitor to ask a cashier", () => {
+    const cashierAsk = /\bask\s+(if|about|in store|when)\b/i;
+    for (const brand of REGISTRY) {
+      expect(`${brand.signupNote ?? ""} ${brand.memberNote ?? ""}`).not.toMatch(cashierAsk);
+    }
+    const onBirthday = buildCrawlPlan({ birthday, now: today });
+    for (const brand of onBirthday.brands) {
+      expect(brand.guidance).not.toMatch(cashierAsk);
+    }
   });
 });

@@ -67,6 +67,7 @@ Use this when the visitor wants their own agent to enroll them in web-eligible r
 - \`NEEDS $\`: a birthday perk that still requires spend, a prior purchase, or a paid transaction
 - \`BS\`: points multipliers, discontinued freebies, or paid-tier perks. Tell the user this is **not actually free**.
 - \`JOIN\`, \`TOMORROW\`, \`CHECK\`: signup guidance. A welcome offer and a birthday reward can have different dates. Use \`verdict\` for any purchase requirement
+- \`NEXT YEAR\`: on the birthday, a chain that needs a week or a month of advance signup. The reward is likely next year
 - \`MISSED\`: the advance signup window for this birthday has already closed
 - \`NO PERK FOUND\`: live verification found no birthday perk on that page
 

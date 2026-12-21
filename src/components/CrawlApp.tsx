@@ -24,6 +24,11 @@ const TABS: Array<{ id: FilterTab; label: string }> = [
   { id: "notActuallyFree", label: "Not free" },
 ];
 const NO_MEMBERSHIPS: string[] = [];
+const SAMPLE_APPS = ["starbucks", "dutch-bros", "chick-fil-a", "sephora"];
+const EXAMPLE_CHECKS = [
+  { label: "joesfarmgrill.com", url: "https://joesfarmgrill.com" },
+  { label: "dutchbros.com/rewards", url: "https://www.dutchbros.com/rewards" },
+];
 
 function subscribeNoop(): () => void {
   return () => {};
@@ -290,6 +295,14 @@ export function CrawlApp({
     setMembershipNote(adding ? `${name} added to your birthday crawl` : `${name} removed from My apps`);
   }
 
+  function trySampleApps() {
+    memberships.save(SAMPLE_APPS);
+    setQueryMembersActive(false);
+    setChecked(SAMPLE_APPS);
+    setTab("all");
+    setMembershipNote("Sample route ready with Starbucks, Dutch Bros, Chick-fil-A, and Sephora.");
+  }
+
   function toggleCheck(id: string) {
     setChecked((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
@@ -446,7 +459,19 @@ export function CrawlApp({
             ))}
           </div>
 
-          {memberIds.length === 0 ? (
+          {memberIds.length === 0 && plan.walkIn.length === 0 ? (
+            <div className="empty-route">
+              <p>No walk-in stops in this city. Pick your apps or try a sample route.</p>
+              <div className="empty-route-actions">
+                <button type="button" className="pick-apps" onClick={() => setPickerOpen(true)}>
+                  Pick your apps
+                </button>
+                <button type="button" className="pick-apps is-primary" onClick={trySampleApps}>
+                  Try sample apps
+                </button>
+              </div>
+            </div>
+          ) : memberIds.length === 0 ? (
             <div className="apps-nudge">
               <p>Already have Starbucks, Chick-fil-A, or Dutch Bros?</p>
               <button type="button" className="pick-apps" onClick={() => setPickerOpen(true)}>
@@ -497,6 +522,21 @@ export function CrawlApp({
               <button type="button" className="verify-mini" onClick={() => void run(verifyUrl)} disabled={busy}>
                 {busy ? "Checking" : "Check"}
               </button>
+            </div>
+            <div className="example-urls">
+              {EXAMPLE_CHECKS.map((example) => (
+                <button
+                  key={example.url}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setVerifyUrl(example.url);
+                    void run(example.url);
+                  }}
+                >
+                  {example.label}
+                </button>
+              ))}
             </div>
             <VerifyFeedback check={check} />
           </section>

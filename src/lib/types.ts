@@ -1,5 +1,5 @@
 export type RegistryVerdict = "FREE" | "NEEDS $" | "BS";
-export type StampVerdict = RegistryVerdict | "MISSED" | "JOIN" | "CHECK" | "TOMORROW";
+export type StampVerdict = RegistryVerdict | "MISSED" | "NEXT YEAR" | "JOIN" | "CHECK" | "TOMORROW";
 export type LiveVerdict = RegistryVerdict | "NO PERK FOUND";
 export type BucketMode =
   | "walk-in"
