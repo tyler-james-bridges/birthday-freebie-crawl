@@ -372,7 +372,7 @@ async function proveMemberships(browser) {
   const row = page.locator(".row").filter({ hasText: "Dutch Bros" });
   const tomorrow = row.getByText(/^tomorrow$/i);
   const add = row.getByRole("checkbox", { name: "Add Dutch Bros" });
-  const memberships = page.getByRole("button", { name: "Apps I already have" });
+  const memberships = page.locator(".chip-apps");
   const dialog = page.getByRole("dialog", { name: "Apps I already have" });
   const done = dialog.getByRole("button", { name: "Done" });
   const receipt = page.getByRole("link", { name: "Receipt" });

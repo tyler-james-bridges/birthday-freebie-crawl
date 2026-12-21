@@ -174,10 +174,18 @@ a {
 
 .chip-row {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
   margin-top: 14px;
-  flex-wrap: wrap;
+}
+
+.chip-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  max-width: 100%;
 }
 
 .chip,
@@ -199,6 +207,26 @@ a {
   border: 1px solid var(--line);
   color: var(--fg);
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chip-caret {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: #787a75;
+}
+
+.chip-apps.is-active {
+  border-color: #b7d4c4;
+}
+
+.chip-apps-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 
 .chip input[type="date"],
@@ -228,51 +256,34 @@ a {
 
 .summary-pill {
   height: auto;
-  padding: 0;
+  padding: 0 2px;
   background: transparent;
   color: var(--mut);
   border: 0;
+  font-size: 12px;
   font-weight: 600;
   cursor: default;
 }
 
-.summary-pill .list-icon {
-  color: var(--mut);
+.apps-empty {
+  margin-top: 8px;
 }
 
-.member-trigger {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--accentSoft);
-  color: var(--accentFg);
-  text-align: left;
-  cursor: pointer;
+.apps-empty .note {
+  margin: 0;
 }
 
-.member-trigger strong,
-.member-trigger #members-summary {
-  display: block;
-  line-height: 1.4;
-  font-size: 15px;
-}
-
-.member-trigger #members-summary {
-  font-size: 12px;
-}
-
-.member-action {
-  margin-left: auto;
-  padding: 7px 13px;
-  border-radius: 99px;
-  background: var(--accent);
-  color: white;
+.select-apps {
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
   font-size: 13px;
   font-weight: 650;
+  cursor: pointer;
 }
 
 .member-picker {
@@ -369,7 +380,7 @@ a {
   justify-content: space-between;
   gap: 8px;
   min-height: 46px;
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 0 8px 0 10px;
   border-radius: 14px;
   background: var(--card);
@@ -898,9 +909,25 @@ a {
     padding: 0 3px;
   }
 
-  .member-trigger {
-    gap: 8px;
-    padding: 10px;
+  .chip-pills {
+    gap: 3px;
+  }
+
+  .chip {
+    gap: 3px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .chip svg:not(.chip-caret) {
+    width: 12px;
+    height: 12px;
+  }
+
+  .chip-edit {
+    min-width: 96px;
+    width: 96px;
+    font-size: 12px;
   }
 
   .programs label {

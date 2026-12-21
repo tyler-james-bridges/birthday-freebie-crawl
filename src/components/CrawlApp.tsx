@@ -83,20 +83,6 @@ function TerminalIcon({ size = 12 }: { size?: number }) {
   );
 }
 
-function ListIcon() {
-  return (
-    <svg className="list-icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <path
-        d="M2 3h8M2 6h8M2 9h5.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 function CalendarIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -174,6 +160,21 @@ function PinIcon() {
   );
 }
 
+function CaretIcon() {
+  return (
+    <svg className="chip-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      <path
+        d="M3 4.6 6 8.1 9 4.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CrawlApp({ initialDay }: { initialDay: string }) {
   const today = useSyncExternalStore(subscribeDay, currentDay, () => initialDay);
   const [mode, setMode] = useState<AppMode>("human");
@@ -181,6 +182,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
   const [day, setDay] = useState(DEFAULT_BIRTHDAY.day);
   const [city, setCity] = useState(DEFAULT_CITY);
   const [editingCity, setEditingCity] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [tab, setTab] = useState<FilterTab>("all");
   const [checked, setChecked] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -307,63 +309,79 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
       </header>
 
       <div className="chip-row">
-        <label className="chip">
-          <CalendarIcon />
-          <span>{formatBirthdayShort(month, safeDay)}</span>
-          <input
-            className="chip-date"
-            type="date"
-            aria-label="Birthday"
-            value={dateValue}
-            onChange={(event) => {
-              const parts = event.target.value.split("-").map(Number);
-              const nextMonth = parts[1];
-              const nextDay = parts[2];
-              if (!nextMonth || !nextDay) return;
-              setMonth(nextMonth);
-              setDay(Math.min(nextDay, daysInMonth(2024, nextMonth)));
-              clearSpotCheck();
-            }}
-          />
-        </label>
-        {editingCity ? (
+        <div className="chip-pills">
           <label className="chip">
-            <PinIcon />
+            <CalendarIcon />
+            <span>{formatBirthdayShort(month, safeDay)}</span>
+            <CaretIcon />
             <input
-              className="chip-edit"
-              aria-label="City"
-              value={city}
-              autoFocus
+              className="chip-date"
+              type="date"
+              aria-label="Birthday"
+              value={dateValue}
               onChange={(event) => {
-                setCity(event.target.value);
+                const parts = event.target.value.split("-").map(Number);
+                const nextMonth = parts[1];
+                const nextDay = parts[2];
+                if (!nextMonth || !nextDay) return;
+                setMonth(nextMonth);
+                setDay(Math.min(nextDay, daysInMonth(2024, nextMonth)));
                 clearSpotCheck();
-              }}
-              onBlur={() => setEditingCity(false)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") setEditingCity(false);
               }}
             />
           </label>
-        ) : (
-          <button type="button" className="chip" onClick={() => setEditingCity(true)}>
-            <PinIcon />
-            <span>{plan.city}</span>
+          {editingCity ? (
+            <label className="chip">
+              <PinIcon />
+              <input
+                className="chip-edit"
+                aria-label="City"
+                value={city}
+                autoFocus
+                onChange={(event) => {
+                  setCity(event.target.value);
+                  clearSpotCheck();
+                }}
+                onBlur={() => setEditingCity(false)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") setEditingCity(false);
+                }}
+              />
+            </label>
+          ) : (
+            <button type="button" className="chip" onClick={() => setEditingCity(true)}>
+              <PinIcon />
+              <span>{plan.city}</span>
+              <CaretIcon />
+            </button>
+          )}
+          <button
+            type="button"
+            className={`chip chip-apps${memberIds.length > 0 ? " is-active" : ""}`}
+            aria-haspopup="dialog"
+            aria-expanded={pickerOpen}
+            onClick={() => setPickerOpen(true)}
+          >
+            {memberIds.length > 0 ? <span className="chip-apps-dot" aria-hidden="true" /> : null}
+            {memberIds.length > 0 ? `My apps · ${memberIds.length}` : "My apps"}
           </button>
-        )}
+        </div>
         <span className="summary-pill">
-          <ListIcon />
           {plan.walkIn.length} walk-in · {visibleMembers.length} {visibleMembers.length === 1 ? "app" : "apps"}
         </span>
       </div>
 
+      <Memberships
+        memberIds={memberIds}
+        temporary={memberships.temporary}
+        onToggle={toggleMembership}
+        onClear={() => updateMemberships([])}
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+      />
+
       {mode === "human" ? (
         <>
-          <Memberships
-            memberIds={memberIds}
-            temporary={memberships.temporary}
-            onToggle={toggleMembership}
-            onClear={() => updateMemberships([])}
-          />
           <div className="hand-bar">
             <button type="button" className="hand-main" onClick={() => setMode("agent")}>
               <span className="hand-icon">
@@ -402,7 +420,18 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
           {renderGroup("missed", "Advance signup required")}
           {renderGroup("notActuallyFree", "Not free")}
 
-          {visibleBrands.length === 0 ? <p className="note">No offers match this filter.</p> : null}
+          {visibleBrands.length === 0 ? (
+            tab === "member" && memberIds.length === 0 ? (
+              <div className="apps-empty">
+                <p className="note">No restaurant apps selected yet.</p>
+                <button type="button" className="select-apps" onClick={() => setPickerOpen(true)}>
+                  Select apps
+                </button>
+              </div>
+            ) : (
+              <p className="note">No offers match this filter.</p>
+            )
+          ) : null}
 
           <section className="local-card">
             <h2>Check a local URL</h2>
