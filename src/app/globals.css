@@ -53,7 +53,6 @@ button,
 .chip,
 .route-btn,
 .dock-btn,
-.hand-bar,
 .row-main {
   transition: background-color 0.12s ease, transform 0.08s ease, opacity 0.12s ease;
 }
@@ -61,16 +60,14 @@ button,
 button:hover:not(:disabled),
 .chip:hover,
 .route-btn:hover,
-.dock-btn:hover,
-.hand-bar:hover {
+.dock-btn:hover {
   filter: brightness(0.98);
 }
 
 button:active:not(:disabled),
 .chip:active,
 .route-btn:active,
-.dock-btn:active,
-.hand-bar:active {
+.dock-btn:active {
   transform: translateY(1px);
 }
 
@@ -100,6 +97,13 @@ a {
 
 .app-header {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.app-header-top {
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
@@ -113,6 +117,14 @@ a {
   line-height: 1.05;
   color: var(--fg);
   white-space: nowrap;
+}
+
+.app-sub {
+  margin: 8px 0 0;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .count-pill {
@@ -215,6 +227,10 @@ a {
   height: 12px;
   flex-shrink: 0;
   color: #787a75;
+}
+
+.chip-city {
+  border-color: #cfd0c8;
 }
 
 .chip-apps.is-active {
@@ -374,74 +390,50 @@ a {
   font-size: 12px;
 }
 
-.hand-bar {
-  display: flex;
+.apps-nudge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 46px;
+  gap: 12px;
   margin-top: 12px;
-  padding: 0 8px 0 10px;
-  border-radius: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
   background: var(--card);
   border: 1px solid var(--line);
-  cursor: pointer;
 }
 
-.hand-main {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.apps-nudge p {
+  margin: 0;
   min-width: 0;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  text-align: left;
-  flex: 1;
-  min-height: 44px;
-  cursor: pointer;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.hand-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: var(--accentSoft);
-  color: var(--accentFg);
-  display: grid;
-  place-items: center;
+.pick-apps {
   flex-shrink: 0;
-}
-
-.hand-copy {
-  min-width: 0;
-}
-
-.hand-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.hand-sub {
-  display: block;
-  margin-top: 1px;
-  font-size: 11px;
-  color: var(--faint);
-}
-
-.copy-pill {
   height: 32px;
   padding: 0 12px;
-  border: 0;
   border-radius: 999px;
-  background: var(--seg);
+  border: 1px solid var(--line);
+  background: var(--bg);
   color: var(--fg);
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
-  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .filters {
@@ -652,7 +644,8 @@ a {
   align-items: center;
   justify-content: center;
   color: var(--faint);
-  font-size: 18px;
+  width: 12px;
+  height: 12px;
   line-height: 1;
   transition: transform 0.15s ease;
 }
@@ -678,7 +671,8 @@ a {
 }
 
 .signup-link,
-.membership-toggle {
+.membership-toggle,
+.have-app {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -692,8 +686,18 @@ a {
 }
 
 .signup-link {
-  margin: 0 14px 12px 56px;
+  margin: 0 14px 8px 56px;
   background: var(--accentSoft);
+}
+
+.have-app {
+  margin: 0 14px 12px 56px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--mut);
+  font-size: 12px;
 }
 
 .membership-toggle {
@@ -889,12 +893,21 @@ a {
     padding-right: 12px;
   }
 
-  .app-header {
+  .app-header-top {
     gap: 8px;
   }
 
   .app-title {
     font-size: 22px;
+  }
+
+  .app-sub {
+    font-size: 12px;
+  }
+
+  .apps-nudge {
+    gap: 8px;
+    padding: 10px 12px;
   }
 
   .seg button {

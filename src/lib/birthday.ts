@@ -31,6 +31,14 @@ export function isValidBirthday(month: number, day: number): boolean {
   return day <= daysInMonth(2024, month);
 }
 
+export function birthdayFromIsoDay(isoDay: string): BirthdayInput {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDay.trim());
+  if (!match) return DEFAULT_BIRTHDAY;
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return isValidBirthday(month, day) ? { month, day } : DEFAULT_BIRTHDAY;
+}
+
 export function parseBirthdayParam(value: string | null | undefined): BirthdayInput | null {
   if (!value) return null;
   const trimmed = value.trim();

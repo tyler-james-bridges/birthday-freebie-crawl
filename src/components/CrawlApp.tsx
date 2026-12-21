@@ -5,7 +5,7 @@ import { AgentConsole } from "@/components/AgentConsole";
 import { BrandRow } from "@/components/BrandRow";
 import { useLiveVerify, VerifyFeedback } from "@/components/LiveVerify";
 import { Memberships, mergedMemberships, persistMergedQueryMemberships, useMemberships } from "@/components/Memberships";
-import { currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
+import { birthdayFromIsoDay, currentDay, daysInMonth, formatBirthdayParam } from "@/lib/birthday";
 import { mapsQueryForBrand } from "@/lib/city";
 import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
 import { hydrateCrawlQuery, type CrawlQueryInput } from "@/lib/crawl-query";
@@ -184,7 +184,7 @@ export function CrawlApp({
   initialDay: string;
   initialQuery?: CrawlQueryInput;
 }) {
-  const hydrated = hydrateCrawlQuery(initialQuery);
+  const hydrated = hydrateCrawlQuery(initialQuery, [], birthdayFromIsoDay(initialDay));
   const today = useSyncExternalStore(subscribeDay, currentDay, () => initialDay);
   const [mode, setMode] = useState<AppMode>("human");
   const [month, setMonth] = useState(hydrated.birthday.month);
@@ -197,7 +197,7 @@ export function CrawlApp({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [verifyUrl, setVerifyUrl] = useState("");
   const { check, busy, run, clear: clearSpotCheck } = useLiveVerify();
-  const [copied, setCopied] = useState(false);
+  const [membershipNote, setMembershipNote] = useState("");
   const origin = useSyncExternalStore(subscribeNoop, getOriginSnapshot, getServerOriginSnapshot);
   const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getServerMobileSnapshot);
   const memberships = useMemberships();
@@ -271,19 +271,16 @@ export function CrawlApp({
   }
 
   function toggleMembership(id: string) {
-    updateMemberships(memberIds.includes(id) ? memberIds.filter((item) => item !== id) : [...memberIds, id]);
+    const adding = !memberIds.includes(id);
+    const name = plan.brands.find((brand) => brand.id === id)?.name ?? "App";
+    updateMemberships(adding ? [...memberIds, id] : memberIds.filter((item) => item !== id));
+    setMembershipNote(adding ? `${name} added to your birthday crawl` : `${name} removed from My apps`);
   }
 
   function toggleCheck(id: string) {
     setChecked((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-  }
-
-  async function copyPrompt() {
-    await navigator.clipboard.writeText(agentPrompt);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
   }
 
   function renderGroup(bucket: ReturnType<typeof offerGroup>, title: string, help?: string) {
@@ -322,18 +319,21 @@ export function CrawlApp({
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div>
+        <div className="app-header-top">
           <h1 className="app-title">Birthday Crawl</h1>
-          <div className="count-pill">{countdownPill(plan.daysUntilBirthday, month, safeDay)}</div>
+          <div className="seg" role="group" aria-label="Human or Agent mode">
+            <button type="button" aria-pressed={mode === "human"} onClick={() => setMode("human")}>
+              Human
+            </button>
+            <button type="button" aria-pressed={mode === "agent"} onClick={() => setMode("agent")}>
+              <TerminalIcon /> Agent
+            </button>
+          </div>
         </div>
-        <div className="seg" role="group" aria-label="Human or Agent mode">
-          <button type="button" aria-pressed={mode === "human"} onClick={() => setMode("human")}>
-            Human
-          </button>
-          <button type="button" aria-pressed={mode === "agent"} onClick={() => setMode("agent")}>
-            <TerminalIcon /> Agent
-          </button>
-        </div>
+        <p className="app-sub">
+          Real birthday freebies for your date and city—without app surprises at the register.
+        </p>
+        <div className="count-pill">{countdownPill(plan.daysUntilBirthday, month, safeDay)}</div>
       </header>
 
       <div className="chip-row">
@@ -377,7 +377,12 @@ export function CrawlApp({
               />
             </label>
           ) : (
-            <button type="button" className="chip" onClick={() => setEditingCity(true)}>
+            <button
+              type="button"
+              className="chip chip-city"
+              aria-label={`Change city, currently ${plan.city}. Works for any US city.`}
+              onClick={() => setEditingCity(true)}
+            >
               <PinIcon />
               <span>{plan.city}</span>
               <CaretIcon />
@@ -410,23 +415,6 @@ export function CrawlApp({
 
       {mode === "human" ? (
         <>
-          <div className="hand-bar">
-            <button type="button" className="hand-main" onClick={() => setMode("agent")}>
-              <span className="hand-icon">
-                <TerminalIcon size={14} />
-              </span>
-              <span className="hand-copy">
-                <span className="hand-title">Hand to Agent</span>
-                <span className="hand-sub">
-                  {visibleMembers.length ? "Includes your restaurant apps" : "/SKILL.md"}
-                </span>
-              </span>
-            </button>
-            <button type="button" className="copy-pill" onClick={() => void copyPrompt()}>
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </div>
-
           <div className="filters" role="group" aria-label="Offer filters">
             {TABS.map((item) => (
               <button
@@ -439,6 +427,19 @@ export function CrawlApp({
               </button>
             ))}
           </div>
+
+          {memberIds.length === 0 ? (
+            <div className="apps-nudge">
+              <p>Already have Starbucks, Chick-fil-A, or Dutch Bros?</p>
+              <button type="button" className="pick-apps" onClick={() => setPickerOpen(true)}>
+                Pick your apps
+              </button>
+            </div>
+          ) : null}
+
+          <p className="sr-only" aria-live="polite">
+            {membershipNote}
+          </p>
 
           {renderGroup("walkIn", "Walk in with ID")}
           {renderGroup("member", "Apps you already have", "Check the restaurant app for the reward before adding a stop.")}

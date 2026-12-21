@@ -135,7 +135,7 @@ jobs:
               `- Human 390px overflow: ${overflow}`,
               `- Agent \`GET /SKILL.md\`: ${skillBytes} bytes`,
               `- Agent \`GET /api/health\`: \`${health}\``,
-              `- Artifacts: [pr-visual-proof](${runUrl}) (\`human-mobile.png\`, \`human-desktop.png\`, \`agent-view.png\`, \`visual-proof.png\`)`,
+              `- Artifacts: [pr-visual-proof](${runUrl}) (\`human-mobile.png\`, \`human-desktop.png\`, \`agent-view.png\`, \`human-mobile-default.png\`, \`human-mobile-my-apps.png\`, \`human-mobile-expanded.png\`, \`receipt-5-stops.png\`, \`visual-proof.png\`)`,
               '',
               '#### qai check',
               '```',

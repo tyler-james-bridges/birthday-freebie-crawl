@@ -23,6 +23,15 @@ describe("query-param hydration", () => {
     expect(hydrateCrawlQuery({ birthday: "13-40", city: "   " }).city).toBe(DEFAULT_CITY);
   });
 
+  it("uses today's date when birthday is omitted and still hydrates ?birthday=", () => {
+    expect(hydrateCrawlQuery({}, [], { month: 3, day: 4 }).birthday).toEqual({ month: 3, day: 4 });
+    expect(hydrateCrawlQuery({ birthday: "12-21" }, [], { month: 3, day: 4 }).birthday).toEqual({
+      month: 12,
+      day: 21,
+    });
+    expect(hydrateCrawlQuery({ city: "Austin, TX" }).city).toBe("Austin, TX");
+  });
+
   it("merges valid member IDs without dropping saved apps", () => {
     expect(mergeMemberships(["dutch-bros", "starbucks"], ["starbucks", "ihop", "walk-in"])).toEqual([
       "dutch-bros",

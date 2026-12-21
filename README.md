@@ -1,17 +1,17 @@
 # Birthday Freebie Crawl
 
-Phone-first field guide for verified birthday freebies. Defaults to Gilbert, AZ. Built with Next.js App Router, TypeScript, and Tailwind CSS for zero-config Vercel deploys.
+Phone-first field guide for verified birthday freebies. Defaults to today’s date and Gilbert, AZ, and works for any US city. Built with Next.js App Router, TypeScript, and Tailwind CSS for zero-config Vercel deploys.
 
 ## What it does
 
 - Groups offers by walk-in, restaurant apps you already have, open signup, unconfirmed timing, advance signup and restricted offers.
-- Saves the program IDs selected in **Apps I already have** in this browser. Remove individual apps or use **Clear all**. Route stops are separate and last for the session.
+- Saves the program IDs selected in **My apps** in this browser. Remove individual apps or use **Clear all**. Route stops are separate and last for the session.
 - Shows eligible signups and separate welcome offers in **Sign up**. Confirm any reward in the brand’s app or at the store.
 - Shows rule summaries, signup cutoffs, claim windows, and source URLs.
 - Checks any local spot URL through Firecrawl `/scrape` JSON extraction (`POST /api/verify`).
 - Prints a haul receipt PNG, a Google Maps multi-stop route, and an `.ics` reminder at least 30 days in advance.
 - Serves `/SKILL.md`, `/llms.txt`, and `/api/crawl` for agents.
-- Human mode is the readable crawl planner. Agent mode is a live handoff console with a copyable prompt, crawl JSON, and curl snippets.
+- Human mode is the readable crawl planner. Agent mode is a live handoff console with a copyable prompt, enroll prompt, `/SKILL.md`, crawl JSON, and curl snippets.
 
 ## Local setup
 
