@@ -1,0 +1,84 @@
+export type RegistryVerdict = "FREE" | "NEEDS $" | "BS";
+export type StampVerdict = RegistryVerdict | "MISSED";
+export type LiveVerdict = StampVerdict | "NO PERK FOUND";
+export type BucketMode = "walk-in" | "member" | "cutoff" | "bs" | "month-prior";
+export type BucketId = "walkIn" | "member" | "missed";
+export type SourceType = "official" | "tracker";
+export type VerifiedBy = "registry" | "firecrawl";
+export type FilterTab = "ALL" | "WALK-IN" | "MEMBER" | "MISSED" | "BS";
+
+export interface Brand {
+  id: string;
+  name: string;
+  local?: string;
+  verdict: RegistryVerdict;
+  bucketMode: BucketMode;
+  cutoffDays: number;
+  claimWindow: string;
+  offer: string;
+  quote: string;
+  sourceUrl: string;
+  sourceType: SourceType;
+  verifiedAt: string;
+  verifiedBy: VerifiedBy;
+}
+
+export interface Ymd {
+  year: number;
+  month: number;
+  day: number;
+}
+
+export interface BirthdayInput {
+  month: number;
+  day: number;
+}
+
+export interface CrawlContext {
+  birthday: BirthdayInput;
+  city: string;
+  now?: Date;
+  timeZone?: string;
+}
+
+export interface ClassifiedBrand extends Brand {
+  bucket: BucketId;
+  stamp: StampVerdict;
+  locality: "LOCAL" | "NATIONAL";
+  signupCutoffLabel: string;
+  stillOpen: boolean;
+}
+
+export interface CrawlBuckets {
+  walkIn: ClassifiedBrand[];
+  member: ClassifiedBrand[];
+  missed: ClassifiedBrand[];
+}
+
+export interface CrawlPlan extends CrawlBuckets {
+  birthday: string;
+  city: string;
+  daysUntilBirthday: number;
+  countdown: string;
+  timezone: string;
+  asOf: string;
+  nextBirthday: string;
+  bsList: ClassifiedBrand[];
+  brands: ClassifiedBrand[];
+  mapsUrl: string | null;
+  mapsUrlMobile: string | null;
+  mapsNote: string | null;
+  icsUrl: string;
+}
+
+export interface LiveVerifyResult {
+  verdict: LiveVerdict;
+  offer: string;
+  quote: string;
+  signupCutoff: string;
+  claimWindow: string;
+  sourceUrl: string;
+  verifiedAt: string;
+  verifiedBy: "firecrawl";
+  cached: boolean;
+}

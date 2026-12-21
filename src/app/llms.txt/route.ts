@@ -1,0 +1,21 @@
+const LLMS = `# Birthday Freebie Crawl
+
+> Verified birthday freebies, BS detection, thermal receipt share card, and agent crawl planning.
+
+- Skill: /SKILL.md
+- Crawl JSON: /api/crawl?birthday=MM-DD&city=Gilbert%2C%20AZ
+- Live local verification: POST /api/verify  { "url": "https://..." }
+- Receipt PNG: /api/receipt?birthday=MM-DD&city=CITY&stops=id1,id2
+- Calendar reminder: /api/ics?birthday=MM-DD&city=CITY
+
+Read /SKILL.md before planning a crawl. Quote registry rules verbatim. Do not invent offers.
+`;
+
+export async function GET(): Promise<Response> {
+  return new Response(LLMS, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=300",
+    },
+  });
+}
