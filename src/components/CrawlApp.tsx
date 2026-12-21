@@ -352,7 +352,7 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
         )}
         <span className="summary-pill">
           <ListIcon />
-          {plan.walkIn.length} walk-in · {visibleMembers.length} apps
+          {plan.walkIn.length} walk-in · {visibleMembers.length} {visibleMembers.length === 1 ? "app" : "apps"}
         </span>
       </div>
 
