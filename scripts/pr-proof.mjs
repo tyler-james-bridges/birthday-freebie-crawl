@@ -275,10 +275,38 @@ async function proveHumanMobile(browser) {
   await dock.screenshot({ path: path.join(ARTIFACTS_DIR, "human-mobile-dock.png") });
   pass("Human mobile bottom dock closeup captured");
 
-  const expand = page.getByRole("button", { name: /Show details for / }).first();
-  await expand.click();
-  await page.locator(".expand").first().waitFor({ state: "visible" });
+  await page.getByRole("button", { name: /Joe's Farm Grill/ }).click();
+  const details = page.locator(".expand");
+  await details.waitFor({ state: "visible" });
   pass("Human mobile brand row expanded");
+
+  const offer = "Birthday meal with photo ID";
+  const draft = "https://example.org/rewards";
+  const localUrl = page.getByLabel("Local spot URL");
+  await localUrl.fill(draft);
+  await page.route("**/api/verify", (route) =>
+    route.fulfill({
+      json: { offer, verdict: "FREE", quote: "Show your ID on your birthday." },
+    }),
+  );
+  const verify = details.getByRole("button", { name: "Live verify" });
+  await verify.evaluate((button) => button.scrollIntoView({ block: "center" }));
+  await verify.click();
+  const result = page.getByText(offer, { exact: true });
+  await result.waitFor({ timeout: 5000 });
+  const box = await result.boundingBox();
+  const toolbar = await dock.boundingBox();
+  if (!(await details.getByText(offer, { exact: true }).isVisible())) {
+    fail("Live verify returned an offer outside the expanded brand");
+  } else if (!box || !toolbar || box.y < 0 || box.y + box.height > toolbar.y) {
+    fail("Live verify offer is outside the visible area above the dock");
+  } else {
+    pass("Live verify offer is visible inside the expanded brand above the dock");
+  }
+  if ((await localUrl.inputValue()) !== draft) {
+    fail("Live verify overwrote the local URL");
+  }
+  await screenshot(page, "live-verify-mobile.png");
 
   const stop = page.getByRole("checkbox").first();
   await stop.click();
