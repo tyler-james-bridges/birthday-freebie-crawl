@@ -376,8 +376,19 @@ export function CrawlApp() {
 
       {mode === "human" ? (
         <>
-          <div className="hand-bar">
-            <button type="button" className="hand-main" onClick={() => setMode("agent")}>
+          <div
+            className="hand-bar"
+            role="button"
+            tabIndex={0}
+            onClick={() => setMode("agent")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setMode("agent");
+              }
+            }}
+          >
+            <div className="hand-main">
               <span className="hand-icon">
                 <TerminalIcon size={14} />
               </span>
@@ -385,8 +396,15 @@ export function CrawlApp() {
                 <span className="hand-title">Hand to Agent</span>
                 <span className="hand-sub mono">/SKILL.md</span>
               </span>
-            </button>
-            <button type="button" className="copy-pill" onClick={() => void copyPrompt()}>
+            </div>
+            <button
+              type="button"
+              className="copy-pill"
+              onClick={(event) => {
+                event.stopPropagation();
+                void copyPrompt();
+              }}
+            >
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
