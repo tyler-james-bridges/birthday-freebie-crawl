@@ -11,7 +11,6 @@ import type {
   BirthdayInput,
   Brand,
   BucketId,
-  BucketMode,
   ClassifiedBrand,
   CrawlBuckets,
   StampVerdict,
@@ -19,21 +18,27 @@ import type {
 } from "@/lib/types";
 
 export function signupCutoffLabel(brand: Brand): string {
+  const days = `${brand.cutoffDays} day${brand.cutoffDays === 1 ? "" : "s"}`;
   switch (brand.bucketMode) {
     case "walk-in":
-      return "None — walk in with ID";
+      return "Walk in with ID";
     case "member":
+    case "cutoff":
       return brand.cutoffDays <= 0
         ? "Membership required"
-        : `Join at least ${brand.cutoffDays} day${brand.cutoffDays === 1 ? "" : "s"} ahead`;
-    case "cutoff":
-      return `Join at least ${brand.cutoffDays} day${brand.cutoffDays === 1 ? "" : "s"} prior`;
+        : `Join at least ${days} before your birthday`;
     case "month-prior":
-      return "Sign up before the 1st of your birthday month";
-    case "bs":
       return brand.cutoffDays > 0
-        ? `Listed cutoff ${brand.cutoffDays} days (not actually free)`
-        : "No real freebie";
+        ? `Join before your birthday month and at least ${days} before your birthday`
+        : "Join before your birthday month";
+    case "unknown":
+      return "Signup deadline unconfirmed";
+    case "next-day":
+      return "Birthday signups take until the next day";
+    case "birthday-month":
+      return "You can join during your birthday month. Activation time varies.";
+    case "bs":
+      return "No standard free birthday reward";
     default: {
       const exhaustive: never = brand.bucketMode;
       return exhaustive;
@@ -47,19 +52,22 @@ export function isSignupStillOpen(
   today: Ymd,
   nextBirthday: Ymd,
 ): boolean {
-  const mode: BucketMode = brand.bucketMode;
-  switch (mode) {
+  if (brand.verdict === "BS") return false;
+  switch (brand.bucketMode) {
     case "walk-in":
+    case "next-day":
+    case "birthday-month":
       return true;
     case "bs":
+    case "unknown":
       return false;
     case "month-prior":
-      return monthPriorStillOpen(today, nextBirthday);
+      return monthPriorStillOpen(today, nextBirthday) && daysUntil >= brand.cutoffDays;
     case "member":
     case "cutoff":
       return daysUntil >= brand.cutoffDays;
     default: {
-      const exhaustive: never = mode;
+      const exhaustive: never = brand.bucketMode;
       return exhaustive;
     }
   }
@@ -70,23 +78,38 @@ export function classifyBrand(
   daysUntil: number,
   today: Ymd,
   nextBirthday: Ymd,
+  memberIds: readonly string[] = [],
 ): ClassifiedBrand {
   const stillOpen = isSignupStillOpen(brand, daysUntil, today, nextBirthday);
+  const deadline = signupCutoffLabel(brand);
+  const isMember = brand.bucketMode !== "walk-in" && memberIds.includes(brand.id);
   let bucket: BucketId;
   let stamp: StampVerdict;
+  let guidance = brand.signupNote ?? deadline;
 
   if (brand.verdict === "BS" || brand.bucketMode === "bs") {
     bucket = "notActuallyFree";
     stamp = "BS";
+    if (isMember) guidance = brand.memberNote ?? deadline;
   } else if (brand.bucketMode === "walk-in") {
     bucket = "walkIn";
     stamp = brand.verdict;
+  } else if (isMember) {
+    bucket = "member";
+    stamp = brand.verdict;
+    guidance = brand.memberNote ?? "Check your account for an active birthday reward.";
+  } else if (brand.bucketMode === "unknown") {
+    bucket = "check";
+    stamp = "CHECK";
   } else if (!stillOpen) {
     bucket = "missed";
     stamp = "MISSED";
   } else {
-    bucket = "member";
-    stamp = brand.verdict;
+    bucket = "join";
+    stamp = brand.bucketMode === "next-day" && daysUntil === 0 ? "TOMORROW" : "JOIN";
+    if (brand.bucketMode === "next-day" && daysUntil > 0) {
+      guidance = "Join before your birthday and check the app on the day.";
+    }
   }
 
   return {
@@ -94,8 +117,10 @@ export function classifyBrand(
     bucket,
     stamp,
     locality: localityLabel(brand),
-    signupCutoffLabel: signupCutoffLabel(brand),
+    signupCutoffLabel: deadline,
     stillOpen,
+    isMember,
+    guidance,
   };
 }
 
@@ -105,6 +130,7 @@ export function classifyRegistry(
   city: string,
   now: Date = new Date(),
   timeZone: string = DEFAULT_TIMEZONE,
+  memberIds: readonly string[] = [],
 ): CrawlBuckets & {
   daysUntilBirthday: number;
   countdown: string;
@@ -117,7 +143,7 @@ export function classifyRegistry(
   const daysUntil = daysUntilBirthday(birthday, now, timeZone);
   const visible = brands.filter((brand) => brandVisibleInCity(brand, city));
   const classified = visible.map((brand) =>
-    classifyBrand(brand, daysUntil, today, nextBirthday),
+    classifyBrand(brand, daysUntil, today, nextBirthday, memberIds),
   );
 
   return {
@@ -128,6 +154,8 @@ export function classifyRegistry(
     brands: classified,
     walkIn: classified.filter((brand) => brand.bucket === "walkIn"),
     member: classified.filter((brand) => brand.bucket === "member"),
+    join: classified.filter((brand) => brand.bucket === "join"),
+    check: classified.filter((brand) => brand.bucket === "check"),
     missed: classified.filter((brand) => brand.bucket === "missed"),
     notActuallyFree: classified.filter((brand) => brand.bucket === "notActuallyFree"),
   };

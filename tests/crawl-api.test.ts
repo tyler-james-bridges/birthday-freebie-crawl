@@ -1,8 +1,24 @@
 import { describe, expect, it } from "vitest";
+import { GET as calendar } from "@/app/api/ics/route";
 import { GET } from "@/app/api/crawl/route";
-import { buildCrawlPlan, defaultReceiptStops } from "@/lib/crawl";
+import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
 
 describe("/api/crawl JSON shape", () => {
+  it("personalizes only known local memberships and skips them in the reminder", async () => {
+    const response = await GET(new Request(
+      "https://example.org/api/crawl?birthday=12-21&city=Austin%2C%20TX&members=eegees,starbucks,%20starbucks,bogus,dunkin",
+    ));
+    const plan: Awaited<ReturnType<typeof buildCrawlPlan>> = await response.json();
+    expect(plan.member.map(({ id }) => id)).toEqual(["starbucks"]);
+    expect(plan.notActuallyFree.find(({ id }) => id === "dunkin")?.isMember).toBe(true);
+    expect(plan.mapsUrl).toBeNull();
+    expect(new URL(plan.icsUrl).searchParams.get("members")).toBe("starbucks");
+    const reminder = (await (await calendar(new Request(plan.icsUrl))).text()).replace(/\r\n /g, "");
+    expect(reminder).not.toContain("Starbucks");
+    expect(reminder).toContain("IHOP");
+    expect(reminder).toContain("7 days");
+  });
+
   it("returns daysUntilBirthday, buckets, quotes, and utility URLs", async () => {
     const response = await GET(
       new Request("http://localhost:3000/api/crawl?birthday=12-21&city=Gilbert%2C%20AZ"),
@@ -15,6 +31,8 @@ describe("/api/crawl JSON shape", () => {
     expect(typeof json.daysUntilBirthday).toBe("number");
     expect(Array.isArray(json.walkIn)).toBe(true);
     expect(Array.isArray(json.member)).toBe(true);
+    expect(Array.isArray(json.join)).toBe(true);
+    expect(Array.isArray(json.check)).toBe(true);
     expect(Array.isArray(json.missed)).toBe(true);
     expect(Array.isArray(json.bsList)).toBe(true);
     expect(Array.isArray(json.notActuallyFree)).toBe(true);
@@ -43,15 +61,15 @@ describe("/api/crawl JSON shape", () => {
   });
 });
 
-describe("receipt fallback stops", () => {
-  it("defaults to walk-in and free member stops so a receipt is never empty", () => {
+describe("receipt stops", () => {
+  it("keeps only the walk-in when other stops have no confirmed membership", () => {
     const plan = buildCrawlPlan({
       birthday: { month: 12, day: 21 },
       city: "Gilbert, AZ",
       now: new Date("2026-12-20T19:00:00.000Z"),
     });
-    const stops = defaultReceiptStops(plan);
-    expect(stops.length).toBeGreaterThan(0);
+    const stops = selectedStops(plan, ["joes-farm-grill", "dutch-bros", "starbucks", "dunkin"]);
+    expect(stops).toHaveLength(1);
     expect(stops.every((brand) => brand.stamp === "FREE")).toBe(true);
     expect(stops.some((brand) => brand.id === "joes-farm-grill")).toBe(true);
     expect(stops.some((brand) => brand.bucket === "notActuallyFree")).toBe(false);

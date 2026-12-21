@@ -22,7 +22,8 @@ describe("RFC 5545 ICS generator", () => {
     expect(ics).toContain("DTEND;VALUE=DATE:20261122\r\n");
     expect(ics).toContain("END:VEVENT\r\n");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
-    expect(ics).toContain("https://www.starbucks.com/rewards/terms");
-    expect(ics).toContain("https://www.ihop.com/en/rewards");
+    const unfolded = ics.replace(/\r\n[ \t]/g, "");
+    expect(unfolded).toContain("https://www.starbucks.com/rewards/terms");
+    expect(unfolded).toContain("https://www.ihop.com/en/rewards");
   });
 });

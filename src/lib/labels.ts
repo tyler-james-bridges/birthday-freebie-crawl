@@ -1,15 +1,18 @@
-import type { LiveVerdict, StampVerdict } from "@/lib/types";
+import type { BucketId, LiveVerdict, StampVerdict } from "@/lib/types";
 
 export function displayStamp(stamp: StampVerdict | LiveVerdict): string {
   switch (stamp) {
     case "FREE":
-      return "FREE";
+    case "JOIN":
+    case "TOMORROW":
+    case "CHECK":
+      return stamp;
     case "NEEDS $":
       return "PURCHASE REQ";
     case "BS":
       return "NOT FREE";
     case "MISSED":
-      return "MISSED";
+      return "PRIOR SIGNUP";
     case "NO PERK FOUND":
       return "NO PERK";
     default: {
@@ -24,6 +27,8 @@ export function stampTone(
 ): "free" | "needs" | "not-free" | "missed" {
   switch (stamp) {
     case "FREE":
+    case "JOIN":
+    case "TOMORROW":
       return "free";
     case "NEEDS $":
       return "needs";
@@ -31,6 +36,7 @@ export function stampTone(
     case "NO PERK FOUND":
       return "not-free";
     case "MISSED":
+    case "CHECK":
       return "missed";
     default: {
       const exhaustive: never = stamp;
@@ -76,19 +82,8 @@ export function countdownPill(daysUntil: number, month: number, day: number): st
   return `In ${daysUntil} days · ${date}`;
 }
 
-export function isSelectableStop(bucket: "walkIn" | "member" | "missed" | "notActuallyFree"): boolean {
-  switch (bucket) {
-    case "walkIn":
-    case "member":
-      return true;
-    case "missed":
-    case "notActuallyFree":
-      return false;
-    default: {
-      const exhaustive: never = bucket;
-      return exhaustive;
-    }
-  }
+export function isSelectableStop(bucket: BucketId): boolean {
+  return bucket === "walkIn" || bucket === "member";
 }
 
 export function stopsLabel(count: number): string {

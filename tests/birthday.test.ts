@@ -5,7 +5,9 @@ import {
   parseBirthdayParam,
 } from "@/lib/birthday";
 import { classifyRegistry } from "@/lib/classify";
+import { buildCrawlPlan, selectedStops } from "@/lib/crawl";
 import { REGISTRY } from "@/lib/registry";
+import type { Brand } from "@/lib/types";
 
 const phoenixNoon = (isoDate: string) => new Date(`${isoDate}T19:00:00.000Z`);
 
@@ -32,78 +34,131 @@ describe("daysUntilBirthday", () => {
 });
 
 describe("bucket classification", () => {
-  it("puts walk-in spots in walkIn and keeps member cutoffs open when birthday is tomorrow", () => {
-    const result = classifyRegistry(
-      REGISTRY,
-      { month: 12, day: 21 },
-      "Gilbert, AZ",
-      phoenixNoon("2026-12-20"),
-    );
+  const birthday = { month: 12, day: 21 };
+  const today = phoenixNoon("2026-12-21");
 
-    expect(result.daysUntilBirthday).toBe(1);
-    expect(result.countdown).toBe("TOMORROW (1 DAY)");
-    expect(result.walkIn.map((brand) => brand.id)).toContain("joes-farm-grill");
+  it("distinguishes walk-ins, same-day signup, uncertain rules and prior signup", () => {
+    const plan = buildCrawlPlan({ birthday, now: today });
 
-    const panera = result.brands.find((brand) => brand.id === "panera-bread");
-    const starbucks = result.brands.find((brand) => brand.id === "starbucks");
-    const chickfila = result.brands.find((brand) => brand.id === "chick-fil-a");
-    const ihop = result.brands.find((brand) => brand.id === "ihop");
-    const dunkin = result.brands.find((brand) => brand.id === "dunkin");
-
-    expect(panera?.bucket).toBe("member");
-    expect(panera?.stamp).toBe("FREE");
-    expect(starbucks?.bucket).toBe("missed");
-    expect(starbucks?.stamp).toBe("MISSED");
-    expect(chickfila?.bucket).toBe("missed");
-    expect(ihop?.bucket).toBe("missed");
-    expect(ihop?.stamp).toBe("MISSED");
-    expect(dunkin?.bucket).toBe("notActuallyFree");
-    expect(dunkin?.stamp).toBe("BS");
+    expect(plan.member).toEqual([]);
+    expect(plan.walkIn.map((brand) => brand.id)).toContain("joes-farm-grill");
+    expect(plan.join.find((brand) => brand.id === "dutch-bros")).toMatchObject({
+      stamp: "TOMORROW",
+      stillOpen: true,
+    });
+    expect(plan.join.find((brand) => brand.id === "sephora")).toMatchObject({
+      stamp: "JOIN",
+      stillOpen: true,
+    });
+    expect(plan.check.find((brand) => brand.id === "eegees")).toMatchObject({
+      stamp: "CHECK",
+      stillOpen: false,
+    });
+    expect(plan.missed.find((brand) => brand.id === "starbucks")).toMatchObject({
+      stamp: "MISSED",
+      stillOpen: false,
+    });
+    expect(plan.brands.every((brand) => !brand.isMember && brand.guidance.trim())).toBe(true);
+    expect(plan.icsUrl).not.toContain("members=");
   });
 
-  it("keeps not-actually-free brands out of the missed cutoff bucket", () => {
-    const result = classifyRegistry(
-      REGISTRY,
-      { month: 12, day: 21 },
-      "Gilbert, AZ",
-      phoenixNoon("2026-12-20"),
-    );
-
-    const notFreeIds = result.notActuallyFree.map((brand) => brand.id);
-    expect(notFreeIds).toEqual(["dunkin", "crumbl", "red-robin"]);
-    expect(
-      result.missed.some((brand) => ["dunkin", "crumbl", "red-robin"].includes(brand.id)),
-    ).toBe(false);
-    expect(result.missed.every((brand) => brand.stamp === "MISSED")).toBe(true);
-    expect(result.notActuallyFree.every((brand) => brand.stamp === "BS")).toBe(true);
+  it("keeps membership separate from new signup deadlines and purchase requirements", () => {
+    const plan = buildCrawlPlan({
+      birthday,
+      now: today,
+      memberIds: ["eegees", "starbucks", "dutch-bros", "dutch-bros", "invalid"],
+    });
+    expect(plan.member.map((brand) => brand.id)).toEqual(["eegees", "starbucks", "dutch-bros"]);
+    for (const brand of plan.member) {
+      expect(brand.isMember).toBe(true);
+      expect(brand.guidance).toBe(brand.memberNote);
+    }
+    expect(plan.member.find((brand) => brand.id === "starbucks")).toMatchObject({
+      stamp: "NEEDS $",
+      stillOpen: false,
+    });
+    expect(plan.member.find((brand) => brand.id === "dutch-bros")).toMatchObject({
+      stamp: "FREE",
+      stillOpen: true,
+    });
+    expect(plan.missed.some((brand) => brand.id === "starbucks")).toBe(false);
   });
 
-  it("opens month-prior brands before the 1st of the birthday month", () => {
-    const result = classifyRegistry(
-      REGISTRY,
-      { month: 12, day: 21 },
-      "Gilbert, AZ",
-      phoenixNoon("2026-11-30"),
-    );
+  it("does not add memberships to automatic receipts or directions", () => {
+    const options = { birthday, now: today, memberIds: ["sephora", "starbucks"] };
+    const plan = buildCrawlPlan(options);
+    expect(selectedStops(plan, [])).toEqual([]);
+    expect(decodeURIComponent(plan.mapsUrl ?? "")).toContain("Joe's Farm Grill");
+    expect(plan.mapsUrlMobile).toBe(plan.mapsUrl);
 
-    const ihop = result.brands.find((brand) => brand.id === "ihop");
-    const ulta = result.brands.find((brand) => brand.id === "ulta-beauty");
-    expect(result.daysUntilBirthday).toBe(21);
-    expect(ihop?.bucket).toBe("member");
-    expect(ulta?.bucket).toBe("member");
+    const elsewhere = buildCrawlPlan({ ...options, city: "Austin, TX" });
+    expect(elsewhere.member).toHaveLength(2);
+    expect(selectedStops(elsewhere, ["joes-farm-grill"])).toEqual([]);
+    expect(elsewhere.mapsUrl).toBeNull();
+    expect(elsewhere.mapsUrlMobile).toBeNull();
   });
 
-  it("closes month-prior brands once the birthday month has started", () => {
-    const result = classifyRegistry(
-      REGISTRY,
-      { month: 12, day: 21 },
-      "Gilbert, AZ",
-      phoenixNoon("2026-12-01"),
-    );
+  it("passes only visible, eligible memberships to the calendar", () => {
+    const plan = buildCrawlPlan({
+      birthday,
+      now: today,
+      city: "Austin, TX",
+      origin: "https://example.org/",
+      memberIds: ["eegees", "starbucks", "dunkin", "sephora", "sephora", "missing"],
+    });
+    const calendar = new URL(plan.icsUrl);
+    expect(calendar.searchParams.get("members")).toBe("starbucks,sephora");
+    expect(calendar.searchParams.get("city")).toBe("Austin, TX");
+  });
 
-    const ihop = result.brands.find((brand) => brand.id === "ihop");
-    expect(ihop?.bucket).toBe("missed");
-    expect(ihop?.stamp).toBe("MISSED");
+  it("keeps marked programs with no free offer out of membership stops", () => {
+    const plan = buildCrawlPlan({
+      birthday,
+      now: today,
+      memberIds: ["joes-farm-grill", "dunkin", "crumbl", "red-robin"],
+    });
+    expect(plan.member).toEqual([]);
+    expect(plan.walkIn[0]).toMatchObject({ id: "joes-farm-grill", isMember: false });
+    expect(plan.notActuallyFree.map((brand) => brand.id)).toEqual(["dunkin", "crumbl", "red-robin"]);
+    for (const brand of plan.notActuallyFree) {
+      expect(brand).toMatchObject({ stamp: "BS", isMember: true, stillOpen: false });
+      expect(brand.guidance).toBe(brand.memberNote);
+    }
+    expect(plan.missed.every((brand) => brand.stamp === "MISSED")).toBe(true);
+  });
+
+  it("uses the inclusive signup boundary without assuming membership", () => {
+    const oneWeek = buildCrawlPlan({ birthday, now: phoenixNoon("2026-12-14") });
+    const sixDays = buildCrawlPlan({ birthday, now: phoenixNoon("2026-12-15") });
+    expect(oneWeek.join.find((brand) => brand.id === "starbucks")).toMatchObject({
+      stamp: "JOIN",
+      verdict: "NEEDS $",
+      stillOpen: true,
+    });
+    expect(sixDays.missed.map((brand) => brand.id)).toContain("starbucks");
+    const dutchBros = oneWeek.join.find((brand) => brand.id === "dutch-bros");
+    expect(dutchBros?.stamp).toBe("JOIN");
+    expect(dutchBros?.guidance).not.toMatch(/today|tomorrow/i);
+    expect(oneWeek.check.map((brand) => brand.id)).toContain("eegees");
+  });
+
+  it("calls out the full 24-hour rule when the birthday is tomorrow", () => {
+    const plan = buildCrawlPlan({ birthday, now: phoenixNoon("2026-12-20") });
+    expect(plan.daysUntilBirthday).toBe(1);
+    expect(plan.countdown).toBe("TOMORROW (1 DAY)");
+    expect(plan.join.find((brand) => brand.id === "chick-fil-a")?.guidance).toMatch(/24/);
+    const onBirthday = buildCrawlPlan({ birthday, now: today });
+    expect(onBirthday.missed.map((brand) => brand.id)).toContain("chick-fil-a");
+  });
+
+  it("requires both advance notice and registration before the birthday month", () => {
+    const brand: Brand = { ...REGISTRY[0], bucketMode: "month-prior", cutoffDays: 7 };
+    const check = (date: string, day: number) =>
+      classifyRegistry([brand], { month: 1, day }, "Gilbert, AZ", phoenixNoon(date)).brands[0];
+
+    expect(check("2026-12-31", 7).bucket).toBe("join");
+    expect(check("2026-12-31", 6).bucket).toBe("missed");
+    expect(check("2027-01-01", 21).bucket).toBe("missed");
   });
 
   it("hides Arizona local spots outside AZ", () => {

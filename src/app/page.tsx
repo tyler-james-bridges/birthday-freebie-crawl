@@ -1,5 +1,8 @@
+import { connection } from "next/server";
 import { CrawlApp } from "@/components/CrawlApp";
+import { currentDay } from "@/lib/birthday";
 
-export default function Home() {
-  return <CrawlApp />;
+export default async function Home() {
+  await connection();
+  return <CrawlApp initialDay={currentDay()} />;
 }
