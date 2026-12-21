@@ -364,6 +364,12 @@ async function proveMemberships(browser) {
   if (selected.searchParams.get("members") !== "dutch-bros") fail("Receipt missed the selected membership");
   if (selected.searchParams.get("stops") !== "dutch-bros") fail("Receipt missed Dutch Bros");
 
+  const directions = await page.getByRole("link", { name: /Route · 1 stop/ }).getAttribute("href");
+  await page.getByRole("button", { name: "Agent", exact: true }).click();
+  const prompt = await page.locator(".agent-card").first().locator("pre").innerText();
+  if (!directions || !prompt.includes(directions)) fail("Agent prompt lost the checked route");
+  await page.getByRole("button", { name: "Human", exact: true }).click();
+
   await memberships.click();
   await dialog.getByRole("button", { name: "Clear all" }).click();
   await done.click();

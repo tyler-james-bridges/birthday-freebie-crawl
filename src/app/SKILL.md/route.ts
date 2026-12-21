@@ -1,6 +1,6 @@
 const SKILL = `---
 name: birthday-freebie-crawl
-description: Plan a verified birthday freebie crawl from Birthday Freebie Crawl. Use when the user wants birthday freebies, a crawl route, not-actually-free detection, or a 30-day signup reminder.
+description: Plan a verified birthday freebie crawl from Birthday Freebie Crawl. Use when the user wants birthday freebies, a crawl route, not-actually-free detection, or an advance signup reminder.
 ---
 
 # Birthday Freebie Crawl
@@ -77,7 +77,7 @@ Give the user:
 
 1. Separate walk-ins, current memberships, new signups, unconfirmed timing, advance signup and restricted offers.
 2. Give the conditions and source link for each stop.
-3. Share the Maps link if present. It includes walk-ins by default.
+3. Use the visitor’s selected route if supplied. Otherwise the default Maps link includes only walk-ins.
 4. Share the \`.ics\` reminder link for programs that still require enrollment.
 5. Flag ID checks, purchase requirements, delayed rewards and limited stock.
 

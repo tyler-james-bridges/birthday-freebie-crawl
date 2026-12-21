@@ -231,6 +231,8 @@ export function CrawlApp({ initialDay }: { initialDay: string }) {
     `Read ${origin || "https://<origin>"}/SKILL.md and plan my birthday crawl for ${birthdayParam} in ${plan.city}.`,
     visibleMembers.length && `My rewards memberships (members=${visibleMembers.join(",")}). Check each reward before adding stops.`,
     checkedIds.length && `Checked stops: ${checkedIds.join(", ")}.`,
+    maps.url && `Use this route for my selected stops: ${maps.url}`,
+    maps.note,
   ].filter(Boolean).join("\n");
 
   function updateMemberships(next: string[]) {
