@@ -309,6 +309,22 @@ async function renderComposite(browser, summary) {
   await page.close();
 }
 
+async function waitUntilAboveDock(page, selector) {
+  try {
+    await page.waitForFunction((target) => {
+      const node = document.querySelector(target);
+      const bar = document.querySelector(".dock");
+      if (!node || !bar) return false;
+      const box = node.getBoundingClientRect();
+      const toolbar = bar.getBoundingClientRect();
+      return box.height > 0 && box.top >= 0 && box.bottom <= toolbar.top + 0.5;
+    }, selector, { timeout: 5000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function proveHumanMobile(browser) {
   const context = await browser.newContext({
     viewport: MOBILE,
@@ -350,25 +366,38 @@ async function proveHumanMobile(browser) {
   await localUrl.fill(draft);
   await page.route("**/api/verify", (route) =>
     route.fulfill({
-      json: { offer, verdict: "FREE", quote: "Show your ID on your birthday." },
+      json: {
+        offer,
+        verdict: "FREE",
+        quote: "Show your ID on your birthday.",
+        sourceUrl: "https://example.org/rewards",
+        cached: false,
+        signupCutoff: "Walk in with ID",
+        claimWindow: "On your birthday",
+        verifiedAt: "2026-12-21",
+        verifiedBy: "firecrawl",
+      },
     }),
   );
   const verify = details.getByRole("button", { name: "Verify live with Firecrawl" });
   await verify.evaluate((button) => button.scrollIntoView({ block: "center" }));
   await verify.click();
-  const result = page.getByText(offer, { exact: true });
-  await result.waitFor({ timeout: 5000 });
-  const box = await result.boundingBox();
-  const toolbar = await dock.boundingBox();
-  const firecrawlCredit = page.getByText("Verified live with Firecrawl");
+  const card = details.locator(".verify-result");
+  await card.waitFor({ timeout: 5000 });
+  const firecrawlCredit = card.getByText("Verified live with Firecrawl");
+  const source = card.getByRole("link", { name: "example.org" });
+  await source.waitFor();
+  const aboveDock = await waitUntilAboveDock(page, ".expand .verify-result");
   if (!(await details.getByText(offer, { exact: true }).isVisible())) {
     fail("Live verify returned an offer outside the expanded brand");
   } else if (!(await firecrawlCredit.isVisible())) {
     fail("Live verify result does not say it was verified live with Firecrawl");
-  } else if (!box || !toolbar || box.y < 0 || box.y + box.height > toolbar.y) {
-    fail("Live verify offer is outside the visible area above the dock");
+  } else if (!(await source.isVisible())) {
+    fail("Live verify result is missing its source link");
+  } else if (!aboveDock) {
+    fail("Live verify card is clipped behind the bottom dock");
   } else {
-    pass("Live verify offer is visible inside the expanded brand above the dock");
+    pass("Live verify card, quote, and source sit above the dock");
   }
   if ((await localUrl.inputValue()) !== draft) {
     fail("Live verify overwrote the local URL");
@@ -526,6 +555,72 @@ async function proveFirstVisitStates(browser) {
   await context.close();
 }
 
+async function proveBottomLiveCheck(browser) {
+  const page = await browser.newPage({ viewport: MOBILE, isMobile: true, hasTouch: true });
+  attachErrorCollectors(page, "live-url");
+  page.setDefaultTimeout(8000);
+  await page.route("**/api/verify", (route) =>
+    route.fulfill({
+      json: {
+        offer: "Birthday meal gift",
+        verdict: "FREE",
+        quote: "Dine-in only, with proof of I.D.",
+        sourceUrl: "https://joesfarmgrill.com",
+        cached: true,
+        signupCutoff: "Walk in with ID",
+        claimWindow: "On your birthday",
+        verifiedAt: "2026-12-21",
+        verifiedBy: "firecrawl",
+      },
+    }),
+  );
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  const chip = page.getByRole("button", { name: "joesfarmgrill.com" });
+  await chip.evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await chip.click();
+  const card = page.locator(".local-card .verify-result");
+  await card.getByText("Cached Firecrawl result").waitFor();
+  await card.getByRole("link", { name: "joesfarmgrill.com" }).waitFor();
+  if ((await page.getByLabel("Local spot URL").inputValue()) !== "https://joesfarmgrill.com") {
+    fail("Example URL chip did not fill the live check input");
+  }
+  if (!(await waitUntilAboveDock(page, ".local-card .verify-result"))) {
+    fail("Bottom Firecrawl result is clipped behind the dock");
+  } else {
+    pass("Cached Firecrawl result at the bottom of the page clears the dock");
+  }
+  await assertNoHorizontalOverflow(page, "Human mobile live URL check");
+  await page.close();
+}
+
+async function proveEmptyRoute(browser) {
+  const page = await browser.newPage({ viewport: MOBILE, isMobile: true, hasTouch: true });
+  attachErrorCollectors(page, "empty-route");
+  page.setDefaultTimeout(8000);
+  await page.goto(`${ORIGIN}/`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /Change city/ }).click();
+  const city = page.getByLabel("City");
+  await city.fill("Austin, TX");
+  await city.press("Enter");
+  await page.getByText("No walk-in stops in this city.").waitFor();
+  await page.getByRole("button", { name: "Try sample apps" }).click();
+  await page.getByRole("link", { name: "Route · 4 stops" }).waitFor();
+  await page.getByRole("heading", { name: "Apps you already have" }).waitFor();
+  const receiptHref = await page.getByRole("link", { name: "Receipt" }).getAttribute("href");
+  const stops = new URL(receiptHref, ORIGIN).searchParams.get("stops") ?? "";
+  const missing = ["starbucks", "dutch-bros", "chick-fil-a", "sephora"].filter(
+    (id) => !stops.split(",").includes(id),
+  );
+  if (missing.length > 0) fail(`Sample route receipt missed ${missing.join(", ")}`);
+  if (await page.getByText("No walk-in stops in this city.").count()) {
+    fail("Empty route nudge stayed after sample apps were selected");
+  } else {
+    pass("Sample apps built a 4-stop route outside Arizona");
+  }
+  await assertNoHorizontalOverflow(page, "Human mobile sample route");
+  await page.close();
+}
+
 async function proveReceiptArtifact() {
   const receiptUrl =
     `${ORIGIN}/api/receipt?birthday=12-21&city=Gilbert%2C%20AZ` +
@@ -622,6 +717,8 @@ async function main() {
     await proveAgentView(browser);
     await proveMemberships(browser);
     await proveFirstVisitStates(browser);
+    await proveBottomLiveCheck(browser);
+    await proveEmptyRoute(browser);
     await proveReceiptArtifact();
 
     if (pageErrors.length > 0) {

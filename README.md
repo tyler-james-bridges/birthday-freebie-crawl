@@ -1,6 +1,12 @@
 # Birthday Freebie Crawl
 
-Verified birthday freebies for a date and a US city. The page opens on today's date in Gilbert, AZ.
+18 birthday offers checked. 3 aren't free. The page opens on today's date in Gilbert, AZ.
+
+## How Firecrawl is used
+
+Structured `/scrape` JSON extraction with `@mendable/firecrawl-js` lives in [`src/lib/firecrawl.ts`](src/lib/firecrawl.ts).
+Live on-demand `POST /api/verify` (SSRF checks, TTL cache, rate limits) lives in [`src/app/api/verify/route.ts`](src/app/api/verify/route.ts).
+`npm run verify:registry` batch-refreshes [`src/data/registry.json`](src/data/registry.json) via [`scripts/verify-registry.ts`](scripts/verify-registry.ts).
 
 ## What it does
 

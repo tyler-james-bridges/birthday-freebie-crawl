@@ -17,6 +17,21 @@ import type {
   Ymd,
 } from "@/lib/types";
 
+const WEEK_OR_MONTH_LEAD = new Set(["nothing-bundt-cakes", "culvers"]);
+
+function needsWeekOrMonthLead(brand: Brand): boolean {
+  if (brand.bucketMode === "month-prior") return true;
+  if (brand.bucketMode === "cutoff" && brand.cutoffDays >= 7) return true;
+  return WEEK_OR_MONTH_LEAD.has(brand.id);
+}
+
+function likelyNextYearGuidance(brand: Brand): string {
+  if (brand.bucketMode === "unknown") {
+    return "Likely next year. Join in the app and check your Rewards tab. Verify live with Firecrawl.";
+  }
+  return "Likely next year. Join in the app and check your Rewards tab.";
+}
+
 export function signupCutoffLabel(brand: Brand): string {
   const days = `${brand.cutoffDays} day${brand.cutoffDays === 1 ? "" : "s"}`;
   switch (brand.bucketMode) {
@@ -110,6 +125,16 @@ export function classifyBrand(
     if (brand.bucketMode === "next-day" && daysUntil > 0) {
       guidance = "Sign up before your birthday and check the app on the day.";
     }
+  }
+
+  if (
+    daysUntil === 0 &&
+    !isMember &&
+    needsWeekOrMonthLead(brand) &&
+    (bucket === "missed" || bucket === "check")
+  ) {
+    stamp = "NEXT YEAR";
+    guidance = likelyNextYearGuidance(brand);
   }
 
   return {

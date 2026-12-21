@@ -91,7 +91,7 @@ a {
   max-width: min(520px, 100%);
   margin: 0 auto;
   min-height: 100vh;
-  padding: 16px 16px 7rem;
+  padding: 16px 16px 192px;
   overflow-x: hidden;
 }
 
@@ -413,6 +413,36 @@ a {
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
+}
+
+.empty-route {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
+.empty-route p {
+  margin: 0;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.empty-route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pick-apps.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 .sr-only {
@@ -741,16 +771,24 @@ a {
   opacity: 0.5;
 }
 
-.verify-feedback {
-  overflow-wrap: anywhere;
-  scroll-margin-bottom: 108px;
+.verify-feedback,
+.verify-result,
+.local-card {
+  scroll-margin-bottom: 192px;
 }
 
-.verify-feedback strong {
+.verify-feedback,
+.verify-result {
+  overflow-wrap: anywhere;
+}
+
+.verify-feedback strong,
+.verify-result strong {
   color: var(--fg);
 }
 
-.verify-feedback .quote {
+.verify-feedback .quote,
+.verify-result .quote {
   margin: 4px 0 0;
 }
 
@@ -816,6 +854,34 @@ a {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   margin-top: 10px;
+}
+
+.example-urls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.example-urls button {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--accentFg);
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.example-urls button:disabled {
+  opacity: 0.5;
+}
+
+.verify-result .source-url {
+  margin-top: 8px;
 }
 
 .local-row input {

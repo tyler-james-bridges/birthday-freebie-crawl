@@ -15,6 +15,8 @@ export function displayStamp(stamp: StampVerdict | LiveVerdict): string {
       return "NOT FREE";
     case "MISSED":
       return "PRIOR SIGNUP";
+    case "NEXT YEAR":
+      return "NEXT YEAR";
     case "NO PERK FOUND":
       return "NO PERK";
     default: {
@@ -38,6 +40,7 @@ export function stampTone(
     case "NO PERK FOUND":
       return "not-free";
     case "MISSED":
+    case "NEXT YEAR":
     case "CHECK":
       return "missed";
     default: {
@@ -69,6 +72,10 @@ const MONTHS = [
 
 export function formatBirthdayShort(month: number, day: number): string {
   return `${MONTHS[month - 1]} ${day}`;
+}
+
+export function firecrawlResultLabel(cached: boolean): string {
+  return cached ? "Cached Firecrawl result" : "Verified live with Firecrawl";
 }
 
 export function isSelectableStop(bucket: BucketId): boolean {

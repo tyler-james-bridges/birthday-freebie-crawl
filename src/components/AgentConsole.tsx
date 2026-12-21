@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { displayStamp, stampTone } from "@/lib/labels";
+import { displayStamp, firecrawlResultLabel, stampTone } from "@/lib/labels";
 import type { LiveVerifyResult } from "@/lib/types";
 
 interface EndpointRef {
@@ -241,7 +241,7 @@ export function AgentConsole({
                 {displayStamp(verifyResult.verdict)}
               </span>
             </div>
-            <p className="firecrawl-caption">Verified live with Firecrawl</p>
+            <p className="firecrawl-caption">{firecrawlResultLabel(verifyResult.cached)}</p>
             {verifyResult.quote ? <p className="quote">&quot;{verifyResult.quote}&quot;</p> : null}
             <p>Signup cutoff: {verifyResult.signupCutoff}</p>
             <p>Claim window: {verifyResult.claimWindow}</p>
