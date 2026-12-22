@@ -110,12 +110,19 @@ async function fetchText(urlPath) {
   return { status: response.status, text };
 }
 
+function isLocalVercelInsightsMiss(msg) {
+  const url = msg.location()?.url ?? "";
+  return url.includes("/_vercel/insights/");
+}
+
 function attachErrorCollectors(page, label) {
   page.on("pageerror", (error) => {
     pageErrors.push(`${label} pageerror: ${error.message}`);
   });
   page.on("console", (msg) => {
     if (msg.type() === "error") {
+      // Local next start does not serve Vercel Web Analytics routes.
+      if (isLocalVercelInsightsMiss(msg)) return;
       pageErrors.push(`${label} console.error: ${msg.text()}`);
     }
   });
